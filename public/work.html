@@ -1,0 +1,3633 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work — Palak Pitroda</title>
+  <meta name="description" content="Selected product design case studies by Palak Pitroda: Mumbai Metro Connect 3, VistaERP, GEMXSTORE, DMC Sampark, and Spartan." />
+
+  <!-- Optional Google Fonts with clean system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — STUDIO LIGHT, WARM PAPER, INK DARK + LIQUID GLASS
+       ========================================================================== */
+    :root,
+    [data-theme="light"] {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --surface-subtle: #F2F2F0;
+      --ink: #111111;
+      --ink-secondary: #52524E;
+      --ink-muted: #84847E;
+      --border: rgba(17, 17, 17, 0.08);
+      --border-strong: rgba(17, 17, 17, 0.14);
+
+      /* Liquid Glass */
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-bg-strong: rgba(255, 255, 255, 0.84);
+      --glass-border: rgba(17, 17, 17, 0.09);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 rgba(17, 17, 17, 0.04);
+      --glass-pill-active: #111111;
+      --glass-pill-active-ink: #FAFAFA;
+      --glass-hover: rgba(17, 17, 17, 0.06);
+      --glass-sheen: rgba(255, 255, 255, 0.72);
+
+      --avatar-bg: #EAEAE6;
+      --note-bg: #F4F2EC;
+      --cta-bg: #111111;
+      --cta-ink: #FAFAFA;
+      --lightbox-backdrop: rgba(15, 16, 18, 0.8);
+      --slot-ink: rgba(17, 17, 17, 0.44);
+    }
+
+    [data-theme="warm"] {
+      --bg: #F5F2EB;
+      --surface: #FCFBF7;
+      --surface-subtle: #ECE7DC;
+      --ink: #1C1917;
+      --ink-secondary: #57534E;
+      --ink-muted: #878075;
+      --border: rgba(28, 25, 23, 0.09);
+      --border-strong: rgba(28, 25, 23, 0.16);
+
+      --glass-bg: rgba(252, 251, 247, 0.72);
+      --glass-bg-strong: rgba(252, 251, 247, 0.86);
+      --glass-border: rgba(28, 25, 23, 0.1);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(28, 25, 23, 0.04);
+      --glass-pill-active: #1C1917;
+      --glass-pill-active-ink: #FCFBF7;
+      --glass-hover: rgba(28, 25, 23, 0.065);
+      --glass-sheen: rgba(255, 253, 246, 0.74);
+
+      --avatar-bg: #E5DFD3;
+      --note-bg: #EFEAE0;
+      --cta-bg: #1C1917;
+      --cta-ink: #FCFBF7;
+      --lightbox-backdrop: rgba(20, 18, 15, 0.82);
+      --slot-ink: rgba(28, 25, 23, 0.45);
+    }
+
+    [data-theme="dark"] {
+      --bg: #111113;
+      --surface: #17171A;
+      --surface-subtle: #1E1E22;
+      --ink: #F4F4F5;
+      --ink-secondary: #A1A1AA;
+      --ink-muted: #71717A;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+
+      --glass-bg: rgba(24, 24, 28, 0.68);
+      --glass-bg-strong: rgba(24, 24, 28, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+      --glass-pill-active: #F4F4F5;
+      --glass-pill-active-ink: #111113;
+      --glass-hover: rgba(255, 255, 255, 0.08);
+      --glass-sheen: rgba(255, 255, 255, 0.12);
+
+      --avatar-bg: #222328;
+      --note-bg: #18191D;
+      --cta-bg: #F4F4F5;
+      --cta-ink: #111113;
+      --lightbox-backdrop: rgba(8, 9, 11, 0.88);
+      --slot-ink: rgba(244, 244, 245, 0.42);
+    }
+
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --header-h: 64px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --project-tint: #EAE8F0;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.72;
+      background-color: var(--bg);
+      color: var(--ink);
+      overflow-x: clip;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    img, svg, video { display: block; max-width: 100%; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    :focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-highlight);
+    }
+
+    [data-reduced-motion="true"] *,
+    [data-reduced-motion="true"] *::before,
+    [data-reduced-motion="true"] *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ==========================================================================
+       3. EXACT HOMEPAGE STICKY HEADER (64px, NO TOP PROGRESS BAR)
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      height: var(--header-h);
+      z-index: 50;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.24s ease, background-color 0.24s ease;
+    }
+
+    .site-header.is-scrolled {
+      border-bottom-color: var(--border);
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .header-inner {
+        padding: 0 36px;
+        grid-template-columns: 1fr auto 1fr;
+      }
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .home-avatar {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background: var(--avatar-bg);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-out);
+    }
+
+    .home-avatar:hover {
+      background: var(--glass-hover);
+      color: var(--ink);
+      transform: scale(1.04);
+    }
+
+    .header-breadcrumb {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      opacity: 0;
+      transform: translateY(5px);
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+      min-width: 0;
+    }
+
+    @media (min-width: 960px) {
+      .header-breadcrumb { display: flex; }
+    }
+
+    .header-breadcrumb.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .breadcrumb-title {
+      color: var(--ink);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb-year {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Center: Floating Liquid-Glass 5-item Nav Pill */
+    .main-nav {
+      justify-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 999px;
+    }
+
+    .nav-item {
+      position: relative;
+      height: 34px;
+      width: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--ink-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--glass-hover);
+      color: var(--ink);
+    }
+
+    .nav-item.is-active {
+      width: auto;
+      padding: 0 13px;
+      background: var(--glass-pill-active);
+      color: var(--glass-pill-active-ink);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .nav-item .nav-label { display: none; }
+    .nav-item.is-active .nav-label { display: inline; }
+
+    @media (min-width: 768px) {
+      .nav-item:not(.is-active)::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 50%;
+        transform: translateX(-50%) translateY(-4px);
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--bg);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.16s ease, transform 0.16s var(--ease-out);
+      }
+      .nav-item:not(.is-active):hover::after {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    /* Right: Paint Roller Appearance Popover */
+    .header-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .appearance-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .appearance-btn:hover,
+    .appearance-btn[aria-expanded="true"] {
+      background: var(--glass-hover);
+      color: var(--ink);
+    }
+
+    .appearance-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 228px;
+      border-radius: 16px;
+      padding: 10px;
+      background: var(--glass-bg-strong);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.98);
+      transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out), visibility 0.2s ease;
+      z-index: 150;
+    }
+
+    .appearance-popover.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .popover-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      padding: 4px 10px 8px;
+    }
+
+    .theme-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .theme-option:hover,
+    .theme-option.is-selected {
+      background: var(--glass-hover);
+      color: var(--ink);
+    }
+
+    .theme-option.is-selected { font-weight: 500; }
+
+    .theme-swatch-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .theme-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .popover-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 4px;
+    }
+
+    .motion-toggle-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .motion-toggle-row:hover {
+      background: var(--glass-hover);
+      color: var(--ink);
+    }
+
+    .toggle-track {
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      position: relative;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--ink-muted);
+      transition: transform 0.22s var(--ease-out), background-color 0.2s ease;
+    }
+
+    .motion-toggle-row[aria-pressed="true"] .toggle-track {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .motion-toggle-row[aria-pressed="true"] .toggle-track::after {
+      transform: translateX(14px);
+      background: var(--bg);
+    }
+
+    /* ==========================================================================
+       4. FULL-WIDTH SWIPEABLE HERO SHOWCASE (NO NAME BAR BELOW, NO DOCK)
+       ========================================================================== */
+    .hero-band {
+      padding: 28px 0 44px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: clip;
+      position: relative;
+    }
+
+    @media (min-width: 768px) {
+      .hero-band { padding: 40px 0 56px; }
+    }
+
+    .hero-stage-wrap { position: relative; }
+
+    .hero-track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 0 5vw;
+      cursor: grab;
+    }
+
+    .hero-track.is-dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+    }
+
+    .hero-track::-webkit-scrollbar { display: none; }
+
+    @media (min-width: 768px) {
+      .hero-track {
+        gap: 28px;
+        padding: 0 calc(50vw - min(410px, 37vw));
+      }
+    }
+
+    .hero-slide {
+      flex: 0 0 90vw;
+      aspect-ratio: 4 / 3;
+      scroll-snap-align: center;
+      position: relative;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      opacity: 0.56;
+      transform: scale(0.94);
+      transition: opacity 0.36s var(--ease-out), transform 0.36s var(--ease-out), border-color 0.2s ease;
+      user-select: none;
+      will-change: transform;
+    }
+
+    @media (min-width: 768px) {
+      .hero-slide {
+        flex: 0 0 min(820px, 74vw);
+        aspect-ratio: 16 / 10;
+      }
+    }
+
+    .hero-slide.is-active {
+      opacity: 1;
+      transform: scale(1);
+      border-color: var(--border-strong);
+      cursor: zoom-in;
+    }
+
+    .hero-slide:not(.is-active) { cursor: pointer; }
+    .hero-slide:not(.is-active):hover { opacity: 0.8; }
+
+    /* Media Slot (Placeholder / Image / Video) */
+    .media-slot {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: background-color 0.25s ease;
+    }
+
+    .media-slot img,
+    .media-slot video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .slot-index {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--slot-ink);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .slot-ratio {
+      position: absolute;
+      bottom: 18px;
+      left: 20px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: var(--slot-ink);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .slot-center-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      pointer-events: none;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .slot-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--slot-ink);
+    }
+
+    .slot-sub {
+      font-size: 13px;
+      color: var(--slot-ink);
+    }
+
+    .slot-peek-title {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      opacity: 0.72;
+      transition: opacity 0.25s ease;
+    }
+
+    .hero-slide.is-active .slot-peek-title { opacity: 0; }
+
+    .slot-expand-pill {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.22s ease, transform 0.22s var(--ease-out);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hero-slide.is-active .slot-expand-pill,
+    .case-figure:hover .slot-expand-pill {
+      opacity: 0.92;
+      transform: scale(1);
+    }
+
+    /* Floating Liquid-Glass Hero Prev/Next Chevrons */
+    .hero-glass-nav { display: none; }
+
+    @media (min-width: 768px) {
+      .hero-glass-nav {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        transform: translateY(-50%);
+        max-width: calc(min(820px, 74vw) + 124px);
+        margin: 0 auto;
+        padding: 0 12px;
+        display: flex;
+        justify-content: space-between;
+        pointer-events: none;
+        z-index: 10;
+      }
+    }
+
+    .magnetic-btn {
+      pointer-events: auto;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      transition: transform 0.22s var(--ease-out), background-color 0.2s ease;
+    }
+
+    /* ==========================================================================
+       5. FIXED RIGHT-EDGE SCROLL-ONLY SECTION INDICATOR
+       ========================================================================== */
+    .side-scroll-rail {
+      position: fixed;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 12px 4px 12px 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s var(--ease-out);
+    }
+
+    @media (min-width: 768px) {
+      .side-scroll-rail {
+        right: 22px;
+      }
+    }
+
+    .side-scroll-rail.is-scrolling,
+    .side-scroll-rail:hover,
+    .side-scroll-rail:focus-within {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .rail-tick-btn {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 14px;
+      padding: 4px 0;
+    }
+
+    .rail-tick {
+      width: 10px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--ink-muted);
+      transition: width 0.25s var(--ease-out), background-color 0.2s ease;
+    }
+
+    .rail-tick-btn:hover .rail-tick {
+      width: 16px;
+      background: var(--ink-secondary);
+    }
+
+    .rail-tick-btn.is-active .rail-tick {
+      width: 24px;
+      background: var(--ink);
+    }
+
+    .rail-active-pill {
+      position: fixed;
+      right: 52px;
+      top: 50%;
+      z-index: 91;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(8px, -50%, 0);
+      transition: opacity 0.26s var(--ease-out), transform 0.26s var(--ease-out), top 0.22s var(--ease-out);
+    }
+
+    @media (min-width: 768px) {
+      .rail-active-pill { right: 58px; }
+    }
+
+    .rail-active-pill.is-visible {
+      opacity: 1;
+      transform: translate3d(0, -50%, 0);
+    }
+
+    /* ==========================================================================
+       6. TWO-COLUMN EDITORIAL BODY (GENEROUS AIR + STICKY LEFT INDEX)
+       ========================================================================== */
+    .case-shell {
+      max-width: 1120px;
+      margin: 56px auto 0;
+      padding: 0 20px 80px;
+      transition: opacity 0.22s ease;
+    }
+
+    .case-shell.is-switching { opacity: 0; }
+
+    @media (min-width: 1040px) {
+      .case-shell {
+        margin-top: 76px;
+        padding: 0 36px 104px;
+        display: grid;
+        grid-template-columns: 190px minmax(0, 700px);
+        gap: 92px;
+        align-items: start;
+      }
+    }
+
+    .desktop-index { display: none; }
+
+    @media (min-width: 1040px) {
+      .desktop-index {
+        display: block;
+        position: sticky;
+        top: 104px;
+      }
+    }
+
+    .index-heading {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    .index-list-wrap {
+      position: relative;
+      border-left: 1px solid var(--border);
+    }
+
+    .index-glide-bar {
+      position: absolute;
+      left: -1.5px;
+      top: 0;
+      width: 2px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--ink);
+      transition: transform 0.28s var(--ease-out), height 0.28s var(--ease-out);
+      pointer-events: none;
+    }
+
+    .index-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .index-link {
+      display: block;
+      padding: 5px 0 5px 16px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      transition: color 0.18s ease;
+    }
+
+    .index-link:hover { color: var(--ink); }
+    .index-link.is-active { color: var(--ink); font-weight: 500; }
+
+    .case-article {
+      max-width: 700px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    @media (min-width: 1040px) {
+      .case-article { margin: 0; }
+    }
+
+    /* Project Header */
+    .project-header {
+      scroll-margin-top: 96px;
+      margin-bottom: 40px;
+    }
+
+    .project-title-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .project-title {
+      font-size: clamp(2rem, 3.4vw, 2.85rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+
+    .project-year {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .project-lead {
+      font-size: 17.5px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      margin-bottom: 22px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    /* Metadata Row 1 & Separated Tools Row 2 */
+    .meta-row-1 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 640px) {
+      .meta-row-1 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .meta-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .meta-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .meta-tools-row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+
+    @media (min-width: 640px) {
+      .meta-tools-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .tools-logo-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tool-tile {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .tool-tile:hover,
+    .tool-tile:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .tool-tile::after {
+      content: attr(data-tool);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s var(--ease-out);
+      z-index: 20;
+    }
+
+    .tool-tile:hover::after,
+    .tool-tile:focus-visible::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Headline Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 64px;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .stat-card {
+      padding: 22px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      will-change: transform;
+    }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .stat-desc {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+    }
+
+    /* Titled 00 — TLDR Liquid-Glass Deck */
+    .tldr-section {
+      scroll-margin-top: 96px;
+      margin-bottom: 84px;
+    }
+
+    .tldr-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tldr-heading-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .tldr-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+
+    .tldr-counter {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .tldr-toggle-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .tldr-toggle-btn:hover {
+      background: var(--glass-hover);
+      color: var(--ink);
+    }
+
+    .tldr-tint-wrap {
+      padding: 6px;
+      border-radius: 20px;
+      background: var(--project-tint);
+      border: 1px solid var(--border);
+      transition: background-color 0.3s ease;
+    }
+
+    .tldr-glass-card {
+      position: relative;
+      border-radius: 16px;
+      padding: 28px 24px;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    @media (min-width: 640px) {
+      .tldr-glass-card { padding: 34px 36px; }
+    }
+
+    .specular-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--glass-sheen), transparent 70%);
+      transition: opacity 0.25s ease;
+    }
+
+    .tldr-glass-card:hover .specular-sheen { opacity: 1; }
+
+    .tldr-body {
+      position: relative;
+      z-index: 1;
+      min-height: 112px;
+      transition: opacity 0.2s ease, transform 0.24s var(--ease-out);
+    }
+
+    .tldr-body.slide-out-left { opacity: 0; transform: translateX(-16px); }
+    .tldr-body.slide-out-right { opacity: 0; transform: translateX(16px); }
+
+    .tldr-q {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .tldr-a {
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: var(--ink-secondary);
+    }
+
+    .tldr-stacked { display: grid; gap: 22px; }
+
+    .tldr-stacked-item {
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tldr-stacked-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .tldr-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tldr-segments {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      max-width: 180px;
+    }
+
+    .tldr-seg {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      transition: background-color 0.24s ease;
+    }
+
+    .tldr-seg.is-active { background: var(--ink); }
+
+    .tldr-nav-btns { display: flex; gap: 8px; }
+
+    .pill-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .pill-icon-btn:hover {
+      background: var(--glass-hover);
+      border-color: var(--ink);
+    }
+
+    /* Narrative Chapters */
+    .story-section {
+      scroll-margin-top: 96px;
+      margin-top: 64px;
+    }
+
+    @media (min-width: 768px) {
+      .story-section { margin-top: 84px; }
+    }
+
+    .chapter-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .chapter-title {
+      font-size: 1.32rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .story-p {
+      font-size: 16px;
+      line-height: 1.72;
+      color: var(--ink-secondary);
+      margin-bottom: 20px;
+    }
+
+    .story-p:last-child { margin-bottom: 0; }
+
+    .need-card {
+      margin-top: 26px;
+      padding: 24px 26px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .need-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .need-text {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .constraints-list { border-top: 1px solid var(--border); }
+
+    .constraint-row {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .constraint-row {
+        grid-template-columns: 195px 1fr;
+        gap: 28px;
+      }
+    }
+
+    .constraint-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .constraint-desc {
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+    }
+
+    .editorial-quote {
+      margin: 28px 0;
+      padding: 6px 0 6px 20px;
+      border-left: 2px solid var(--border-strong);
+    }
+
+    .editorial-quote p {
+      font-size: 16px;
+      line-height: 1.68;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .editorial-quote cite {
+      font-style: normal;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin: 26px 0 32px;
+    }
+
+    @media (min-width: 640px) {
+      .review-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .review-card {
+      padding: 20px 22px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .review-card p {
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .review-card cite {
+      font-style: normal;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .decision-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .decision-card {
+      padding: 24px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .decision-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .decision-card p {
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--ink);
+    }
+
+    .deliverables-list {
+      border-top: 1px solid var(--border);
+      margin-bottom: 34px;
+    }
+
+    .deliverable-row {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    @media (min-width: 640px) {
+      .deliverable-row {
+        grid-template-columns: 190px 1fr;
+        gap: 28px;
+      }
+    }
+
+    .deliverable-name {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .deliverable-desc {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+    }
+
+    /* Inline Oversized (116%) Parallax Plate */
+    .case-figure {
+      margin: 34px 0;
+      cursor: zoom-in;
+    }
+
+    .figure-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    @media (min-width: 768px) {
+      .figure-frame { aspect-ratio: 16 / 10; }
+    }
+
+    .case-figure:hover .figure-frame { border-color: var(--border-strong); }
+
+    .parallax-inner {
+      position: absolute;
+      top: -8%;
+      left: 0;
+      width: 100%;
+      height: 116%;
+      will-change: transform;
+    }
+
+    .figure-caption {
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    .takeaway-item { margin-bottom: 24px; }
+
+    .takeaway-item h3 {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .future-note {
+      margin-top: 30px;
+      padding: 24px 26px;
+      border-radius: 14px;
+      background: var(--note-bg);
+      border: 1px solid var(--border);
+    }
+
+    .future-note-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .future-note p {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+
+    /* Next Project Card */
+    .next-project-card {
+      margin-top: 64px;
+      width: 100%;
+      padding: 24px 26px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.24s var(--ease-out);
+    }
+
+    .next-project-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+      transform: translateY(-2px);
+    }
+
+    .next-project-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .next-project-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .next-project-arrow {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.24s var(--ease-out);
+    }
+
+    .next-project-card:hover .next-project-arrow {
+      transform: translateX(4px);
+    }
+
+    /* ==========================================================================
+       7. FOOTER
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .footer-cta {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 88px 20px;
+      text-align: center;
+    }
+
+    .footer-cta h2 {
+      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.38;
+      color: var(--ink);
+      margin-bottom: 30px;
+    }
+
+    .cta-pair {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .cta-btn {
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: opacity 0.18s ease, background-color 0.18s ease;
+    }
+
+    .cta-btn--primary {
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+    }
+
+    .cta-btn--primary:hover { opacity: 0.86; }
+    .cta-btn--glass { color: var(--ink); }
+    .cta-btn--glass:hover { background: var(--glass-hover); }
+
+    .footer-utility {
+      border-top: 1px solid var(--border);
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    @media (min-width: 768px) {
+      .footer-utility {
+        flex-direction: row;
+        padding: 24px 36px;
+      }
+    }
+
+    .footer-clock {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .footer-links a:hover,
+    .footer-links button:hover { color: var(--ink); }
+
+    /* ==========================================================================
+       8. FULLSCREEN LIQUID-GLASS LIGHTBOX & TOAST
+       ========================================================================== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: var(--lightbox-backdrop);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+
+    .lightbox.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .lightbox-top {
+      position: fixed;
+      top: 20px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lightbox-counter {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #FAFAFA;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .lightbox-close {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #FAFAFA;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .lightbox-close:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .lightbox-stage {
+      width: 100%;
+      max-width: 1000px;
+      aspect-ratio: 16 / 10;
+      max-height: 75vh;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      transform: scale(0.96);
+      transition: transform 0.28s var(--ease-out);
+    }
+
+    .lightbox.is-open .lightbox-stage { transform: scale(1); }
+
+    .lightbox-bottom {
+      margin-top: 18px;
+      width: 100%;
+      max-width: 1000px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .lightbox-caption {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.5;
+    }
+
+    .lightbox-nav { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .lightbox-nav button {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #FAFAFA;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-nav button:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 260;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.24s var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Native FadeContent initial hide class (cleared immediately on init) */
+    [data-fade-content] {
+      will-change: opacity, transform, filter;
+    }
+
+    .parallax-wrap {
+      will-change: transform;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STICKY HOMEPAGE HEADER (64px, NO TOP PROGRESS BAR) ==================== -->
+  <header class="site-header" id="siteHeader" role="banner">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="home-avatar" data-demo-link="index.html" aria-label="Back to Home" title="Home">P</a>
+        <div class="header-breadcrumb" id="headerBreadcrumb">
+          <span class="breadcrumb-title" id="breadcrumbTitle">Mumbai Metro Connect 3</span>
+          <span class="breadcrumb-year tabular" id="breadcrumbYear">2025</span>
+        </div>
+      </div>
+
+      <nav class="main-nav liquid-glass" aria-label="Primary navigation">
+        <a href="index.html" class="nav-item" data-tooltip="Ask" data-demo-link="index.html" aria-label="Ask">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+          <span class="nav-label">Ask</span>
+        </a>
+
+        <a href="work.html" class="nav-item is-active" aria-current="page">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+          </svg>
+          <span class="nav-label">Work</span>
+        </a>
+
+        <a href="index.html#about" class="nav-item" data-tooltip="About" data-demo-link="index.html#about" aria-label="About">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span class="nav-label">About</span>
+        </a>
+
+        <a href="index.html#lab" class="nav-item" data-tooltip="Lab" data-demo-link="index.html#lab" aria-label="Lab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 2v7.31l-5.29 8.81A2 2 0 0 0 6.42 21h11.16a2 2 0 0 0 1.71-2.88L14 9.31V2"/>
+            <path d="M8.5 2h7"/>
+          </svg>
+          <span class="nav-label">Lab</span>
+        </a>
+
+        <a href="index.html#highlights" class="nav-item" data-tooltip="Highlights" data-demo-link="index.html#highlights" aria-label="Highlights">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          <span class="nav-label">Highlights</span>
+        </a>
+      </nav>
+
+      <div class="header-right">
+        <button class="appearance-btn" id="appearanceBtn" aria-label="Appearance settings" aria-expanded="false" aria-controls="appearancePopover" title="Appearance">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="14" height="6" rx="1.5"/>
+            <path d="M17 6h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-7v3"/>
+            <rect x="10" y="15" width="4" height="6" rx="1"/>
+          </svg>
+        </button>
+
+        <div class="appearance-popover liquid-glass" id="appearancePopover" role="menu">
+          <div class="popover-title">Appearance</div>
+          <button class="theme-option is-selected" data-set-theme="light" role="menuitemradio" aria-checked="true">
+            <span class="theme-swatch-group">
+              <span class="theme-dot" style="background:#FAFAFA;"></span>
+              <span>Studio Light</span>
+            </span>
+          </button>
+          <button class="theme-option" data-set-theme="warm" role="menuitemradio" aria-checked="false">
+            <span class="theme-swatch-group">
+              <span class="theme-dot" style="background:#F5F2EB;"></span>
+              <span>Warm Paper</span>
+            </span>
+          </button>
+          <button class="theme-option" data-set-theme="dark" role="menuitemradio" aria-checked="false">
+            <span class="theme-swatch-group">
+              <span class="theme-dot" style="background:#111113;"></span>
+              <span>Ink Dark</span>
+            </span>
+          </button>
+          <div class="popover-divider"></div>
+          <button class="motion-toggle-row" id="motionToggle" aria-pressed="false">
+            <span>Reduced motion</span>
+            <span class="toggle-track" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== FULL-WIDTH SWIPEABLE HERO SHOWCASE ==================== -->
+  <section class="hero-band" id="work" aria-label="Project showcase">
+    <div class="hero-stage-wrap">
+      <div class="hero-glass-nav">
+        <button class="magnetic-btn liquid-glass" id="heroPrev" aria-label="Previous project">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="magnetic-btn liquid-glass" id="heroNext" aria-label="Next project">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="hero-track" id="heroTrack" tabindex="0" aria-label="Horizontal project carousel"></div>
+    </div>
+  </section>
+
+  <!-- ==================== RIGHT-EDGE SCROLL-ONLY SECTION INDICATOR ==================== -->
+  <nav class="side-scroll-rail" id="sideScrollRail" aria-label="Section scroll indicator"></nav>
+  <div class="rail-active-pill liquid-glass" id="railActivePill" aria-hidden="true">00 · TLDR</div>
+
+  <!-- ==================== TWO-COLUMN EDITORIAL BODY ==================== -->
+  <main class="case-shell" id="caseShell">
+    <aside class="desktop-index" aria-label="Case study index">
+      <div class="index-heading">Index</div>
+      <div class="index-list-wrap">
+        <div class="index-glide-bar" id="indexGlideBar"></div>
+        <ul class="index-list" id="desktopIndexList"></ul>
+      </div>
+    </aside>
+
+    <article class="case-article" id="caseArticle"></article>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-cta parallax-wrap" data-parallax="0.04" data-fade-content data-effect="mist" data-duration="1.15" data-threshold="0.12">
+      <h2>Always up for a conversation about UX, design systems or AI-native tooling.</h2>
+      <div class="cta-pair">
+        <a href="mailto:palak.pitroda99@gmail.com" id="footerContactBtn" class="cta-btn cta-btn--primary">Get in touch</a>
+        <a href="Palak-Pitroda-Resume.pdf" id="footerResumeBtn" data-demo-link="Palak-Pitroda-Resume.pdf" class="cta-btn cta-btn--glass liquid-glass">Download resume</a>
+      </div>
+    </div>
+
+    <div class="footer-utility">
+      <div>© 2026 Palak Pitroda. Designed and built over coffee.</div>
+      <div class="footer-clock tabular" id="istClock">--:--:-- IST · Surat</div>
+      <div class="footer-links">
+        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://x.com" target="_blank" rel="noopener noreferrer">X</a>
+        <a href="mailto:palak.pitroda99@gmail.com">Email</a>
+        <button id="footerTopBtn" type="button">Top ↑</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== FULLSCREEN LIQUID-GLASS LIGHTBOX ==================== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lightbox-top">
+      <span class="lightbox-counter tabular" id="lightboxCounter">01 / 04</span>
+      <button class="lightbox-close" id="lightboxClose">Close</button>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage"></div>
+    <div class="lightbox-bottom">
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+      <div class="lightbox-nav">
+        <button id="lightboxPrev" aria-label="Previous media">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button id="lightboxNext" aria-label="Next media">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast for demo navigation links -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         CONFIG — Update URLs before deploying with your homepage.
+         Set demoMode: false once index.html and resume PDF are alongside this file.
+         ====================================================================== */
+      const CONFIG = {
+        demoMode: false,
+        homeUrl: 'index.html',
+        contactEmail: 'palak.pitroda99@gmail.com',
+        resumeUrl: 'Palak-Pitroda-Resume.pdf'
+      };
+
+      /* ======================================================================
+         INLINE SVG TOOL LOGOS (38x38 tile icons with hover/focus tooltips)
+         ====================================================================== */
+      const TOOL_LOGOS = {
+        Figma: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8.5 2h3.5v6.5H8.5a3.25 3.25 0 1 1 0-6.5Z" fill="#F24E1E"/><path d="M12 2h3.5a3.25 3.25 0 1 1 0 6.5H12V2Z" fill="#FF7262"/><path d="M12 11.75a3.25 3.25 0 1 1 6.5 0 3.25 3.25 0 0 1-6.5 0Z" fill="#1ABCFE"/><path d="M8.5 8.5H12V15H8.5a3.25 3.25 0 1 1 0-6.5Z" fill="#A259FF"/><path d="M8.5 15H12v3.25A3.25 3.25 0 1 1 8.5 15Z" fill="#0ACF83"/></svg>`,
+        FigJam: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4.5" fill="#9747FF"/><path d="M8 14.5c1.5-4 3-6 4-6s1.5 2.5 2.5 2.5 1.5-2 2.5-2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="14.5" r="1.4" fill="#FFFFFF"/></svg>`,
+        Maze: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 16.5L7.5 8l4.5 6.5L16.5 8 21 16.5" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        Notion: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 16V8l7 8V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        Linear: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="#5E6AD2" stroke-width="1.8"/><path d="M5.5 13.5l5 5M6.5 9.5l8 8M9.5 6.5l8 8" stroke="#5E6AD2" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+        Framer: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3h12v6h-6L6 3Z" fill="currentColor"/><path d="M6 9h6l6 6H6V9Z" fill="currentColor" opacity="0.72"/><path d="M6 15h6v6l-6-6Z" fill="currentColor" opacity="0.48"/></svg>`,
+        React: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2" fill="#06B6D4"/><ellipse cx="12" cy="12" rx="9" ry="3.6" stroke="#06B6D4" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)" stroke="#06B6D4" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)" stroke="#06B6D4" stroke-width="1.5"/></svg>`,
+        Tailwind: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6.5 10.5c.8-2.6 2.5-3.9 5-3.9 3.6 0 4.1 2.7 5.9 3.1 1.2.3 2.3-.1 3.1-1.2-.8 2.6-2.5 3.9-5 3.9-3.6 0-4.1-2.7-5.9-3.1-1.2-.3-2.3.1-3.1 1.2ZM3.5 16c.8-2.6 2.5-3.9 5-3.9 3.6 0 4.1 2.7 5.9 3.1 1.2.3 2.3-.1 3.1-1.2-.8 2.6-2.5 3.9-5 3.9-3.6 0-4.1-2.7-5.9-3.1-1.2-.3-2.3.1-3.1 1.2Z" fill="#38BDF8"/></svg>`,
+        Miro: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#FFD02F"/><path d="M7.5 17V8.5l2.5 2 1-2.5 2.5 2 1-2.5 2 2.5V17h-2v-5.2l-1.5 1.8V17h-2v-4.2l-1.5 1.5V17h-2Z" fill="#050038"/></svg>`,
+        'Power BI': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="5" y="13" width="3.5" height="7" rx="1" fill="#F2C811"/><rect x="10.25" y="9" width="3.5" height="11" rx="1" fill="#E6AD10"/><rect x="15.5" y="4" width="3.5" height="16" rx="1" fill="#C87D0A"/></svg>`,
+        Illustrator: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#330000"/><text x="12" y="15.5" text-anchor="middle" fill="#FF9A00" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">Ai</text></svg>`
+      };
+
+      /* ======================================================================
+         PROJECTS DATA — HOW TO SWAP IN REAL IMAGES OR VIDEOS:
+         For any hero or plate object, change `type` from 'placeholder' to:
+           - 'image' with src: 'work/mumbai-metro/hero.webp'
+           - 'video' with src: 'work/mumbai-metro/flow.mp4', poster: 'work/...webp'
+         ====================================================================== */
+      const PROJECTS = [
+        {
+          id: 'mumbai-metro',
+          num: '01',
+          title: 'Mumbai Metro Connect 3',
+          year: '2025',
+          tints: { light: '#EAE8F0', warm: '#EAE8F0', dark: '#23212B' },
+          hero: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'Mumbai Metro Connect 3 mobile screens',
+            label: 'Hero preview — replace with PNG or MP4',
+            caption: 'Mumbai Metro Connect 3 hero showcase.',
+            ratio: '16/10'
+          },
+          lead: 'Designing a 0→1 mobile app for Mumbai’s underground metro line from scratch.',
+          tags: ['Product Design', '0→1 App', 'iOS & Android', 'Civic Transit'],
+          meta: {
+            role: 'Product Designer (0→1)',
+            timeline: 'Sep 2024 – Jan 2025',
+            scope: 'iOS & Android · Civic Transit'
+          },
+          tools: ['Figma', 'FigJam', 'Maze', 'Notion', 'Linear', 'Framer'],
+          stats: [
+            { num: '35%', count: 35, prefix: '', suffix: '%', decimals: 0, desc: 'DAU growth' },
+            { num: '50%', count: 50, prefix: '', suffix: '%', decimals: 0, desc: 'Faster journey planning' },
+            { num: '4.6★', count: 4.6, prefix: '', suffix: '★', decimals: 1, desc: 'App Store rating' }
+          ],
+          tldr: [
+            {
+              q: 'What problem did I solve?',
+              a: 'Mumbai already had several metro apps, yet most treated ticketing like a slow multi-page form. Riders stood at optical gates waiting for buried QR codes to load on weak underground networks.'
+            },
+            {
+              q: 'What was my role?',
+              a: 'Product Designer (0→1) for MMRC’s underground Line 3 app. I owned commuter research, booking flows, payment recovery states, and the typography and component system shipped with iOS and Android engineers.'
+            },
+            {
+              q: 'What decisions did I make?',
+              a: 'Pinned active QR tickets directly to the home screen with automatic full brightness, surfaced frequent station pairs in one tap, and removed promotional banners from the booking path.'
+            },
+            {
+              q: 'What was the outcome?',
+              a: 'Daily active riders grew 35%, journey planning time dropped 50%, and the app earned a 4.6★ rating as commuters made Connect 3 their primary Line 3 pass.'
+            }
+          ],
+          problem: [
+            'Mumbai Metro Line 3 runs underground across 27 stations from Aarey JVLR to Cuffe Parade. I designed Mumbai Metro Connect 3 from scratch so daily riders would have a ticketing app built for moving through crowded stations.',
+            'People open a metro app while walking toward a turnstile with one hand free and spotty underground signal. Every extra menu, banner, or slow payment redirect builds a queue directly behind them.'
+          ],
+          theNeed: 'Take commuters from app launch to a scannable QR gate pass in under 15 seconds, with clear payment recovery when underground signal drops.',
+          constraints: [
+            { title: 'Crowded Mumbai category', desc: 'Commuters already had multiple metro apps installed. Connect 3 needed to feel noticeably faster and easier to scan on the very first ride.' },
+            { title: 'Rushing underground conditions', desc: 'Riders read screens in motion under bright platform LEDs and outdoor glare. Small labels and top-corner actions failed during field checks.' },
+            { title: 'Fare and QR compliance', desc: 'MMRC fare slabs, return-ticket windows, and UPI intent handoffs were fixed. We simplified the screens around those rules without altering backend ticketing.' }
+          ],
+          researchText: 'Before drawing screens, I audited four Indian metro apps and watched commuters book tickets during peak hours. Three issues kept repeating: re-selecting the same station pair every morning, digging through nested tabs for an active ticket, and dim QR screens that stalled at optical scanners.',
+          quote: {
+            text: '“I buy the same BKC to Worli ticket twice a day. I just want to open the app, pay by UPI, and walk through the gate.”',
+            cite: 'DAILY COMMUTER · LINE 3 FIELD INTERVIEW'
+          },
+          decisionTaken: 'Replaced the standard multi-tab utility dashboard with a single home screen that detects the nearest station, surfaces frequent routes as one-tap triggers, and pins active QR passes at the top.',
+          whatHappened: 'Journey planning time dropped 50%, repeat ticket checkout settled under 15 seconds, and gate-side payment confusion fell thanks to explicit retry states.',
+          deliverables: [
+            { name: '0→1 booking flow', desc: 'Station selection, fare preview, and direct UPI checkout compressed into three screens with frequent pairs remembered automatically.' },
+            { name: 'Gate-ready QR tickets', desc: 'Active passes open directly from home with automatic full screen brightness so optical scanners read them immediately.' },
+            { name: 'Station-scale type system', desc: 'Large tabular numerals and clear contrast ratios keep arrival times and fares legible while walking.' },
+            { name: 'Payment and ticket states', desc: 'Plain pending, delayed callback, and retry screens so riders never double-pay on weak underground networks.' }
+          ],
+          plate1: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'Mumbai Metro Connect 3 wireframe architecture',
+            label: 'Wireframe architecture — replace with PNG or MP4',
+            caption: 'Wireframe architecture cutting the booking path from six steps down to three.',
+            ratio: '16/10'
+          },
+          plate2: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'Mumbai Metro Connect 3 final QR screens',
+            label: 'Final QR screens — replace with PNG or MP4',
+            caption: 'Final ticket checkout and full-brightness gate QR screens designed for one-handed use.',
+            ratio: '16/10'
+          },
+          resultText: 'Connect 3 reached 35% DAU growth across Line 3 stations, cut journey planning time by 50%, and earned a 4.6★ App Store rating. Riders pointed to the stripped-back home screen and fast QR loading as the main reasons they switched.',
+          reviews: [
+            { text: '“My ticket is already on the home screen before I reach the escalator. Zero clutter.”', cite: 'APP STORE REVIEW · VERIFIED RIDER' },
+            { text: '“UPI failed once underground and the retry screen actually told me my money was safe.”', cite: 'PLAY STORE REVIEW · DAILY COMMUTER' }
+          ],
+          plate3: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'Mumbai Metro Connect 3 reviews and adoption',
+            label: 'Metrics & review capture — replace with PNG or MP4',
+            caption: 'Post-launch adoption trends and commuter reviews from peak morning and evening corridors.',
+            ratio: '16/10'
+          },
+          takeaways: [
+            { title: 'Hierarchy is what makes a transit app fast', text: 'Removing promotional banners and tightening typography directly shortened queues at the gates.' },
+            { title: 'Test prototypes while walking', text: 'Reviewing screens at a desk hides real friction. Testing one-handed on the move exposed every tap target placed too high.' }
+          ],
+          futureNote: 'If I revisit Connect 3 next, I would add full offline QR caching for return journeys, native Marathi and Hindi switching right on the home screen, and live coach crowd indicators.'
+        },
+        {
+          id: 'vista-erp',
+          num: '02',
+          title: 'VistaERP',
+          year: '2024',
+          tints: { light: '#E5ECE8', warm: '#E5ECE8', dark: '#1D2622' },
+          hero: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'VistaERP enterprise LIMS workbench',
+            label: 'Hero preview — replace with PNG or MP4',
+            caption: 'VistaERP split-pane sample tracker and QA inspection workbench.',
+            ratio: '16/10'
+          },
+          lead: 'Enterprise LIMS sample tracking and QA workflows for IOCL, FSSAI, FDDI, and NIFTEM labs.',
+          tags: ['Enterprise LIMS', 'Web App', 'Design Systems', 'Workflows'],
+          meta: {
+            role: 'Lead Product Designer',
+            timeline: 'Feb 2024 – Aug 2024',
+            scope: 'Web Platform · Shipped'
+          },
+          tools: ['Figma', 'FigJam', 'Power BI', 'React', 'Tailwind', 'Linear'],
+          stats: [
+            { num: '15%', count: 15, prefix: '', suffix: '%', decimals: 0, desc: 'Revenue lift' },
+            { num: '40%', count: 40, prefix: '', suffix: '%', decimals: 0, desc: 'Fewer manual audit errors' },
+            { num: '4', count: 4, prefix: '', suffix: '', decimals: 0, desc: 'Tier-1 labs live' }
+          ],
+          tldr: [
+            { q: 'What problem did I solve?', a: 'Lab technicians navigated 14-step legacy ERP forms and side spreadsheets to log incoming sample batches, causing manual errors and delayed client reports.' },
+            { q: 'What was my role?', a: 'Led UX research, information architecture, keyboard-first table interactions, and a 60-component design system shipped with frontend engineers.' },
+            { q: 'What decisions did I make?', a: 'Consolidated five modal workflows into one split-pane inspection view with inline barcode scanning and keyboard shortcuts for QA sign-off.' },
+            { q: 'What was the outcome?', a: 'Manual audit errors dropped 40%, operational revenue grew 15%, and four Tier-1 national labs moved daily shifts onto the platform.' }
+          ],
+          problem: [
+            'National testing labs process hundreds of physical samples each shift. Their legacy ERP had grown module by module over a decade, forcing technicians to jump across four browser tabs to verify one batch.',
+            'Because navigation was slow, teams maintained parallel spreadsheets and copied readings back into the ERP at the end of the shift.'
+          ],
+          theNeed: 'Replace fragmented multi-page forms with a keyboard-friendly workspace where technicians scan, verify, and approve batches on one screen.',
+          constraints: [
+            { title: 'Zero downtime rollout', desc: 'Labs run continuously. New screens mapped directly onto existing SQL schemas without breaking live audit logs.' },
+            { title: 'Dense ISO compliance fields', desc: 'Auditors required 28+ visible metadata fields per batch. Hiding fields inside accordions slowed reviews.' },
+            { title: 'Mixed bench hardware', desc: 'Screens ran on 13-inch laptops and shared bench monitors paired with USB barcode scanners.' }
+          ],
+          researchText: 'Shadowing QA leads for three days showed that most of their time went into spotting out-of-range exceptions, yet the old table gave every cell identical visual weight.',
+          quote: {
+            text: '“Our evening shift finishes batch approvals 40 minutes earlier now. Nobody opens the side spreadsheet.”',
+            cite: 'QA LEAD · NATIONAL TESTING LAB'
+          },
+          decisionTaken: 'Replaced nested modal popups with a persistent split-pane workbench: filterable batch queue on the left, live readings and single-shortcut approval on the right.',
+          whatHappened: 'Manual audit errors fell 40%, and new technicians learned sample intake in one afternoon.',
+          deliverables: [
+            { name: 'Keyboard-first queue', desc: 'J/K row navigation and instant approve shortcuts let QA leads review batches without a mouse.' },
+            { name: 'Inline exception flags', desc: 'Out-of-range readings surface immediately on first scan.' },
+            { name: 'Barcode auto-focus', desc: 'Scanning a vial opens its record and stamps technician metadata automatically.' },
+            { name: 'Shared density tokens', desc: 'Consistent spacing and table rules across 18 ERP modules.' }
+          ],
+          plate1: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'VistaERP workflow audit',
+            label: 'Workflow audit — replace with PNG or MP4',
+            caption: 'Mapping technician handoffs from physical vial scan to QA sign-off.',
+            ratio: '16/10'
+          },
+          plate2: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'VistaERP split-pane UI',
+            label: 'Split-pane workbench UI — replace with PNG or MP4',
+            caption: 'Batch inspection grid with inline exception flags and keyboard shortcuts.',
+            ratio: '16/10'
+          },
+          resultText: 'Four Tier-1 labs (IOCL, FSSAI, FDDI, NIFTEM) migrated daily operations to VistaERP, producing a 15% revenue lift and 40% fewer manual audit errors.',
+          reviews: [
+            { text: '“Auditors trace every batch approval in two clicks instead of pulling printed binders.”', cite: 'LAB OPERATIONS DIRECTOR' },
+            { text: '“Scanning vials straight into the queue cut our shift handover prep in half.”', cite: 'SENIOR CHEMIST · IOCL LAB' }
+          ],
+          plate3: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'VistaERP deployment metrics',
+            label: 'Deployment metrics — replace with PNG or MP4',
+            caption: 'Error reduction and turnaround tracked across four national lab deployments.',
+            ratio: '16/10'
+          },
+          takeaways: [
+            { title: 'Density helps expert operators', text: 'Tight, aligned tabular rows let technicians scan 20 batches at a glance.' },
+            { title: 'Watch hands as well as screens', text: 'Seeing how teams switched between barcode scanners and keyboards shaped the focus model.' }
+          ],
+          futureNote: 'Next for VistaERP: automated shift-handover summaries and offline tablet intake for field sample collection.'
+        },
+        {
+          id: 'gemxstore',
+          num: '03',
+          title: 'GEMXSTORE',
+          year: '2023',
+          tints: { light: '#EFECE5', warm: '#EFECE5', dark: '#26231D' },
+          hero: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'GEMXSTORE B2B diamond trading platform',
+            label: 'Hero preview — replace with PNG or MP4',
+            caption: 'GEMXSTORE faceted diamond catalog and 4C filter architecture.',
+            ratio: '16/10'
+          },
+          lead: 'B2B diamond trading and live negotiation built for Surat and Mumbai wholesale buyers.',
+          tags: ['B2B Marketplace', 'Search UX', 'Web & Mobile', 'Fintech'],
+          meta: {
+            role: 'Senior UI/UX Designer',
+            timeline: 'Jul 2023 – Dec 2023',
+            scope: 'Web & Mobile · Shipped'
+          },
+          tools: ['Figma', 'Maze', 'Notion', 'Framer', 'Illustrator'],
+          stats: [
+            { num: '30%', count: 30, prefix: '', suffix: '%', decimals: 0, desc: 'Trader engagement lift' },
+            { num: '90', count: 90, prefix: '', suffix: ' days', decimals: 0, desc: 'Time to adoption' },
+            { num: '3x', count: 3, prefix: '', suffix: 'x', decimals: 0, desc: 'Faster checkout' }
+          ],
+          tldr: [
+            { q: 'What problem did I solve?', a: 'Wholesale buyers sifted through 40-column spreadsheets and WhatsApp PDFs to verify GIA certificates and negotiate stone prices.' },
+            { q: 'What was my role?', a: 'Designed the faceted stone search, side-by-side comparison tray, certificate sheet, and counter-offer flow across web and mobile.' },
+            { q: 'What decisions did I make?', a: 'Grouped the 4Cs and lab filters into a scannable top bar and embedded live price-per-carat bidding inside each stone card.' },
+            { q: 'What was the outcome?', a: 'Checkout became 3x faster, trader engagement climbed 30%, and teams adopted the platform across mobile in 90 days.' }
+          ],
+          problem: [
+            'B2B diamond trading depends on speed and exact trust. Buyers compare dozens of stones across carat, clarity, cut, and lab grading before locking a price.',
+            'Existing portals buried grading specs inside tiny tables that broke on mobile, pushing serious deals back into chat threads.'
+          ],
+          theNeed: 'Make certified diamond discovery and counter-offers as fast on a phone as on a trading desk.',
+          constraints: [
+            { title: 'High-precision specs', desc: 'Traders need 12+ grading attributes visible at once without losing scannability.' },
+            { title: 'High-ticket trust signals', desc: 'Every stone surfaces verified GIA/IGI certificates and live stock status.' },
+            { title: 'Time-boxed negotiations', desc: 'Counter-offers tie directly to Rapaport lists with clear 24-hour lock timers.' }
+          ],
+          researchText: 'Interviewing 15 wholesale brokers in Surat showed almost everyone filtered by the same five parameters first, then checked the 360-degree view and certificate.',
+          quote: {
+            text: '“Comparing four stones side by side with GIA specs right next to the offer button saves us hours every week.”',
+            cite: 'WHOLESALE DIAMOND BUYER · SURAT'
+          },
+          decisionTaken: 'Built a sticky 4C filter bar paired with a persistent comparison tray and structured counter-offer drawer.',
+          whatHappened: 'Checkout sped up 3x, and trader engagement grew 30% within 90 days of rollout.',
+          deliverables: [
+            { name: 'Instant 4C presets', desc: 'One-tap filters for Carat, Color, Clarity, and Cut with live stock counts.' },
+            { name: 'Side-by-side tray', desc: 'Pin up to 4 stones to compare price-per-carat, depth, table, and certificate links.' },
+            { name: 'Structured counter-offers', desc: 'Bid cards with 24-hour lock timers replacing unstructured chats.' },
+            { name: 'Inline certificate sheet', desc: 'Instant GIA/IGI verification without leaving the catalog.' }
+          ],
+          plate1: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'GEMXSTORE faceted search taxonomy',
+            label: 'Search taxonomy — replace with PNG or MP4',
+            caption: 'Faceted search taxonomy built around exact trader shorthand (VVS1, 3EX, Rap %).',
+            ratio: '16/10'
+          },
+          plate2: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'GEMXSTORE comparison and bidding UI',
+            label: 'Comparison & bidding UI — replace with PNG or MP4',
+            caption: 'Side-by-side stone comparison tray and structured counter-offer cards.',
+            ratio: '16/10'
+          },
+          resultText: 'Checkout completed 3x faster, trader engagement rose 30%, and full trading desks transitioned within 90 days.',
+          reviews: [
+            { text: '“I can lock a stone from the airport without asking my office to send spreadsheets.”', cite: 'DIAMOND EXPORTER · MUMBAI' },
+            { text: '“The comparison tray keeps every Rap discount clear before I submit an offer.”', cite: 'B2B BROKER · SURAT' }
+          ],
+          plate3: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'GEMXSTORE adoption metrics',
+            label: 'Adoption metrics — replace with PNG or MP4',
+            caption: '90-day adoption and mobile negotiation growth after launch.',
+            ratio: '16/10'
+          },
+          takeaways: [
+            { title: 'Respect domain shorthand', text: 'Keeping exact grading terms (VVS1, EX-EX-EX, Rap %) built immediate trust with veteran brokers.' },
+            { title: 'Mobile closes B2B deals', text: 'A clear mobile comparison card unlocked volume whenever traders left their desks.' }
+          ],
+          futureNote: 'Next step: saved-search alerts for incoming certified lots and multi-currency landed cost calculators.'
+        },
+        {
+          id: 'dmc-sampark',
+          num: '04',
+          title: 'DMC Sampark',
+          year: '2023',
+          tints: { light: '#E6ECF2', warm: '#E6ECF2', dark: '#1D242C' },
+          hero: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'DMC Sampark civic grievance app',
+            label: 'Hero preview — replace with PNG or MP4',
+            caption: 'DMC Sampark citizen grievance intake and live ward resolution tracker.',
+            ratio: '16/10'
+          },
+          lead: 'Civic grievance reporting and live resolution tracking for Silvassa and 4+ smart cities.',
+          tags: ['Civic Tech', 'Mobile & Web', 'Accessibility', '0→1'],
+          meta: {
+            role: 'Senior UI/UX Designer',
+            timeline: 'Jan 2023 – May 2023',
+            scope: 'Citizen Platform · Shipped'
+          },
+          tools: ['Figma', 'FigJam', 'Miro', 'Notion', 'Linear'],
+          stats: [
+            { num: '100K+', count: 100, prefix: '', suffix: 'K+', decimals: 0, desc: 'Citizens served' },
+            { num: '45%', count: 45, prefix: '', suffix: '%', decimals: 0, desc: 'Faster resolution' },
+            { num: '60%', count: 60, prefix: '', suffix: '%', decimals: 0, desc: 'Fewer accessibility complaints' }
+          ],
+          tldr: [
+            { q: 'What problem did I solve?', a: 'Citizens abandoned municipal complaint forms because they asked for official ward codes, long addresses, and gave zero updates after submission.' },
+            { q: 'What was my role?', a: 'Designed the citizen mobile and web platform: 3-step photo reporting, live resolution timeline, and accessible utility payments.' },
+            { q: 'What decisions did I make?', a: 'Replaced manual department dropdowns with visual issue categories, auto-GPS ward detection, and a 4-stage status tracker.' },
+            { q: 'What was the outcome?', a: 'Deployed across 5 cities serving 100K+ citizens, speeding up resolution 45% and cutting accessibility complaints 60%.' }
+          ],
+          problem: [
+            'Reporting a broken streetlight or water leak should not read like a legal form. Residents had to guess which department owned an issue and rarely received updates.',
+            'The platform needed to stay usable for both first-time smartphone owners and older citizens.'
+          ],
+          theNeed: 'Turn municipal grievance reporting into a 3-step photo-and-pin flow with transparent resolution tracking.',
+          constraints: [
+            { title: 'Wide age and literacy range', desc: 'Large tap targets, clear visual categories, and plain wording were required throughout.' },
+            { title: 'Low-bandwidth uploads', desc: 'Photo attachments compressed cleanly and retried smoothly on 3G networks.' },
+            { title: 'Ward-based routing', desc: 'Municipal routing depended on exact ward numbers, mapped automatically from GPS.' }
+          ],
+          researchText: 'Early prototype sessions showed almost nobody knew their official ward number. Auto-detecting the ward from GPS removed the largest drop-off point right away.',
+          quote: {
+            text: '“I snapped a photo of a broken water line, submitted it, and saw the ward engineer assigned the next morning.”',
+            cite: 'CITIZEN REVIEW · SILVASSA WARD 12'
+          },
+          decisionTaken: 'Replaced text-heavy forms with visual issue blocks (Water, Roads, Lighting, Waste) and a live 4-stage resolution timeline.',
+          whatHappened: 'Resolution speed rose 45% as tickets routed accurately on the first try, and accessibility complaints dropped 60%.',
+          deliverables: [
+            { name: '3-step photo report', desc: 'Pick a category, snap a photo, confirm GPS pin. Ward routing runs automatically.' },
+            { name: 'Live status timeline', desc: 'Tracks Submitted, Assigned, In Progress, and Resolved with officer photo proof.' },
+            { name: '1-tap tax receipts', desc: 'Instant PDF receipt downloads and clear yearly payment history.' },
+            { name: 'Accessible touch scale', desc: '48px touch targets and clear outdoor readability.' }
+          ],
+          plate1: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'DMC Sampark GPS routing flow',
+            label: 'GPS ward routing flow — replace with PNG or MP4',
+            caption: 'Auto-GPS ward mapping and 3-step photo grievance intake.',
+            ratio: '16/10'
+          },
+          plate2: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'DMC Sampark resolution tracker UI',
+            label: 'Resolution tracker UI — replace with PNG or MP4',
+            caption: 'Four-stage grievance tracker with officer photo verification.',
+            ratio: '16/10'
+          },
+          resultText: 'DMC Sampark rolled out across Silvassa and 4+ smart cities serving 100K+ citizens, improving resolution speed by 45% and reducing accessibility complaints by 60%.',
+          reviews: [
+            { text: '“Our ward helpline calls dropped once residents could check updates inside the app.”', cite: 'MUNICIPAL WARD OFFICER' },
+            { text: '“Big buttons and clear photo confirmation make it easy for my parents to use.”', cite: 'RESIDENT · SILVASSA' }
+          ],
+          plate3: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'DMC Sampark citywide adoption',
+            label: 'Citywide adoption — replace with PNG or MP4',
+            caption: 'Civic adoption and resolution turnaround across five municipal deployments.',
+            ratio: '16/10'
+          },
+          takeaways: [
+            { title: 'Drop internal jargon', text: 'Replacing municipal codes with plain labels eliminated half the errors seen in testing.' },
+            { title: 'Show proof of closure', text: 'Before-and-after resolution photos turned skeptical residents into repeat users.' }
+          ],
+          futureNote: 'Next iteration: voice-note issue descriptions for elderly residents and WhatsApp status updates.'
+        },
+        {
+          id: 'spartan',
+          num: '05',
+          title: 'Spartan',
+          year: '2022',
+          tints: { light: '#EFE8E6', warm: '#EFE8E6', dark: '#261F1E' },
+          hero: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'Spartan fitness and studio booking app',
+            label: 'Hero preview — replace with PNG or MP4',
+            caption: 'Spartan day-strip class schedule and 3-tap studio booking flow.',
+            ratio: '16/10'
+          },
+          lead: 'Integrated fitness scheduling, studio passes, and checkout built to book a class in three taps.',
+          tags: ['Consumer Mobile', 'Booking UX', 'Payments', '0→1'],
+          meta: {
+            role: 'Senior UI/UX Designer',
+            timeline: 'Aug 2022 – Nov 2022',
+            scope: 'iOS & Android · Shipped'
+          },
+          tools: ['Figma', 'Framer', 'Maze', 'React', 'Linear'],
+          stats: [
+            { num: '25%', count: 25, prefix: '', suffix: '%', decimals: 0, desc: 'Higher booking completion' },
+            { num: '28%', count: 28, prefix: '', suffix: '%', decimals: 0, desc: 'Retention lift' },
+            { num: '1.8x', count: 1.8, prefix: '', suffix: 'x', decimals: 1, desc: 'Daily check-ins' }
+          ],
+          tldr: [
+            { q: 'What problem did I solve?', a: 'Members abandoned bookings because schedules hid real-time spot availability and forced repeated credit-pack picks before checkout.' },
+            { q: 'What was my role?', a: 'Owned mobile product design from 0→1: day-strip schedule browser, instant spot lock, studio pass management, and integrated checkout.' },
+            { q: 'What decisions did I make?', a: 'Placed live remaining spots directly on the schedule row and combined selection, credit apply, and confirmation into one bottom sheet.' },
+            { q: 'What was the outcome?', a: 'Booking completion rose 25%, retention climbed 28%, and daily check-ins grew 1.8x across partner gyms.' }
+          ],
+          problem: [
+            'Booking an early morning class usually happens late at night. Legacy studio apps buried schedules inside slow calendars and failed to show waitlists upfront.',
+            'Members needed a quick mobile flow that locked a spot in seconds without calling the front desk.'
+          ],
+          theNeed: 'Surface live spot availability directly on the weekly schedule and compress class checkout into three taps.',
+          constraints: [
+            { title: 'Multi-studio credit rules', desc: 'Partner studios used different credit tiers and cancellation windows.' },
+            { title: 'Real-time waitlist contention', desc: 'Evening classes filled fast, so spot counts had to stay accurate without jarring reloads.' },
+            { title: 'Lobby readability', desc: 'Members scanned check-in QR codes in dim studio lobbies and bright daylight.' }
+          ],
+          researchText: 'Watching 12 regulars book classes showed they scanned by time slot first, trainer second, and distance third. Reordering the card around time and live spots cut browsing time immediately.',
+          quote: {
+            text: '“I can see two spots left for 7 AM, tap book, and I am confirmed without leaving the schedule.”',
+            cite: 'STUDIO MEMBER · BETA COHORT'
+          },
+          decisionTaken: 'Moved live spot counts onto the main schedule row and auto-applied active member credits inside a single bottom sheet.',
+          whatHappened: 'Booking completion grew 25%, retention rose 28%, and daily check-ins hit 1.8x.',
+          deliverables: [
+            { name: 'Live spot indicators', desc: 'Remaining spots and waitlist badges displayed directly on each schedule row.' },
+            { name: 'Single-sheet checkout', desc: 'Auto-applies available credits with cancellation terms visible upfront.' },
+            { name: 'Studio check-in pass', desc: 'High-contrast QR check-in pass with one-tap calendar sync.' },
+            { name: 'Fast credit top-ups', desc: 'Refill credits without losing the selected class slot.' }
+          ],
+          plate1: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'Spartan schedule architecture',
+            label: 'Schedule architecture — replace with PNG or MP4',
+            caption: 'Day-strip schedule prioritizing time slot, trainer, and live spots remaining.',
+            ratio: '16/10'
+          },
+          plate2: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'Spartan booking and pass flow',
+            label: 'Booking & pass flow — replace with PNG or MP4',
+            caption: 'Schedule selection, instant credit apply, and studio check-in pass.',
+            ratio: '16/10'
+          },
+          resultText: 'Spartan drove a 25% lift in booking completion, a 28% retention lift, and 1.8x daily check-ins across partner gyms.',
+          reviews: [
+            { text: '“Our front desk stopped juggling phone bookings during the 6 PM rush.”', cite: 'STUDIO OPERATIONS MANAGER' },
+            { text: '“Checking in takes one scan and I never lose my spot when buying credits.”', cite: 'MEMBER · PUNE' }
+          ],
+          plate3: {
+            type: 'placeholder',
+            src: '',
+            poster: '',
+            alt: 'Spartan checkout metrics',
+            label: 'Checkout metrics — replace with PNG or MP4',
+            caption: 'Booking completion and repeat attendance across partner studios.',
+            ratio: '16/10'
+          },
+          takeaways: [
+            { title: 'Show availability before the tap', text: 'Making users tap into a class only to read “Full” kills booking momentum.' },
+            { title: 'Keep policies visible early', text: 'One plain line on the checkout sheet prevented front-desk support tickets later.' }
+          ],
+          futureNote: 'Next iteration: one-tap friend invites to split a studio session and smart waitlist auto-booking.'
+        }
+      ];
+
+      const SECTION_INDEX = [
+        { id: 'overview', short: '00 · TLDR', label: '00 TLDR' },
+        { id: 'sec-01', short: '01 · The Problem', label: '01 The Problem' },
+        { id: 'sec-02', short: '02 · Constraints', label: '02 Constraints' },
+        { id: 'sec-03', short: '03 · Research & Audit', label: '03 Research & Audit' },
+        { id: 'sec-04', short: '04 · The Decision', label: '04 The Decision' },
+        { id: 'sec-05', short: '05 · What I Built', label: '05 What I Built' },
+        { id: 'sec-06', short: '06 · The Result', label: '06 The Result' },
+        { id: 'sec-07', short: '07 · What I Learned', label: '07 What I Learned' }
+      ];
+
+      /* ======================================================================
+         STATE & DOM REFERENCES
+         ====================================================================== */
+      let activeIdx = 0;
+      let tldrIdx = 0;
+      let tldrViewAll = false;
+      let lightboxItems = [];
+      let lightboxIdx = 0;
+      let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let scrollIdleTimer = null;
+
+      const siteHeader = document.getElementById('siteHeader');
+      const headerBreadcrumb = document.getElementById('headerBreadcrumb');
+      const breadcrumbTitle = document.getElementById('breadcrumbTitle');
+      const breadcrumbYear = document.getElementById('breadcrumbYear');
+      const heroTrack = document.getElementById('heroTrack');
+      const heroPrev = document.getElementById('heroPrev');
+      const heroNext = document.getElementById('heroNext');
+      const sideScrollRail = document.getElementById('sideScrollRail');
+      const railActivePill = document.getElementById('railActivePill');
+      const caseShell = document.getElementById('caseShell');
+      const caseArticle = document.getElementById('caseArticle');
+      const desktopIndexList = document.getElementById('desktopIndexList');
+      const indexGlideBar = document.getElementById('indexGlideBar');
+      const lightbox = document.getElementById('lightbox');
+      const lightboxStage = document.getElementById('lightboxStage');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxCounter = document.getElementById('lightboxCounter');
+      const lightboxClose = document.getElementById('lightboxClose');
+      const lightboxPrev = document.getElementById('lightboxPrev');
+      const lightboxNext = document.getElementById('lightboxNext');
+      const toastEl = document.getElementById('toast');
+
+      /* Wire configurable email / resume links */
+      const footerContactBtn = document.getElementById('footerContactBtn');
+      const footerResumeBtn = document.getElementById('footerResumeBtn');
+      if (footerContactBtn) footerContactBtn.href = `mailto:${CONFIG.contactEmail}`;
+      if (footerResumeBtn) footerResumeBtn.href = CONFIG.resumeUrl;
+
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2300);
+      }
+
+      if (CONFIG.demoMode) {
+        document.querySelectorAll('[data-demo-link]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            e.preventDefault();
+            showToast(`Link ready → ${el.getAttribute('data-demo-link')}`);
+          });
+        });
+      }
+
+      /* ======================================================================
+         NATIVE VANILLA-JS <FadeContent /> ENGINE (PORTED FROM REACT BITS)
+         Supports: fade, focus, develop, mist, dissolve, pixel
+         Zero GSAP, zero React — cleans up SVG filter nodes on settle.
+         ====================================================================== */
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const NOISE_EFFECTS = ['dissolve', 'mist', 'pixel'];
+      const LEVELS = Array.from({ length: 33 }, (_, i) => 1 / (1 + Math.exp(-10.8 * (i / 32 - 0.5))));
+      let maskCount = 0;
+      let activeFadeCleanup = [];
+
+      const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
+      const smoothstep = (from, to, v) => {
+        const t = clamp01((v - from) / (to - from));
+        return t * t * (3 - 2 * t);
+      };
+
+      const EASINGS = {
+        'none': (t) => t,
+        'power2.out': (t) => 1 - Math.pow(1 - t, 3),
+        'power3.out': (t) => 1 - Math.pow(1 - t, 4),
+        'expo.out': (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t))
+      };
+
+      function noiseFor(kind, size) {
+        if (kind === 'mist') {
+          return { frequency: Math.min(Math.max(4 / size, 0.004), 0.02), octaves: 3, edge: 0.35, blur: 10, block: 0 };
+        }
+        if (kind === 'pixel') {
+          const block = 2 * Math.round(Math.min(Math.max(size / 32, 6), 24) / 2);
+          return { frequency: 0.5 / block, octaves: 1, edge: 0.06, blur: 0, block };
+        }
+        return { frequency: 0.6, octaves: 1, edge: 0.15, blur: 0, block: 0 };
+      }
+
+      function createNoiseMask(target, kind, floor, extraBlur) {
+        const box = target.getBoundingClientRect();
+        const { frequency, octaves, edge, blur, block } = noiseFor(kind, Math.sqrt(Math.max(box.width * box.height, 1)));
+        const node = (name, attrs, parent) => {
+          const child = document.createElementNS(SVG_NS, name);
+          Object.entries(attrs).forEach(([k, v]) => child.setAttribute(k, String(v)));
+          parent.appendChild(child);
+          return child;
+        };
+        const svg = node('svg', { width: 0, height: 0, 'aria-hidden': 'true' }, document.body);
+        svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+        const id = `fade-content-mask-${(maskCount += 1)}`;
+        const filter = node('filter', { id, x: '-10%', y: '-10%', width: '120%', height: '120%', 'color-interpolation-filters': 'sRGB' }, svg);
+        node('feTurbulence', {
+          type: 'fractalNoise',
+          baseFrequency: frequency,
+          numOctaves: octaves,
+          seed: Math.floor(Math.random() * 1000),
+          result: 'noise'
+        }, filter);
+
+        let source = 'noise';
+        if (block > 0) {
+          const dot = block / 2 - 1;
+          node('feColorMatrix', { in: 'noise', type: 'matrix', values: '1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1', result: 'gray' }, filter);
+          node('feFlood', { x: dot, y: dot, width: 2, height: 2, 'flood-color': '#000', result: 'dot' }, filter);
+          node('feComposite', { in: 'dot', in2: 'dot', width: block, height: block, result: 'cell' }, filter);
+          node('feTile', { in: 'cell', result: 'grid' }, filter);
+          node('feComposite', { in: 'gray', in2: 'grid', operator: 'in', result: 'samples' }, filter);
+          node('feMorphology', { in: 'samples', operator: 'dilate', radius: dot, result: 'blocks' }, filter);
+          source = 'blocks';
+        }
+        node('feColorMatrix', { in: source, type: 'matrix', values: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.43 0 0 0 -0.21' }, filter);
+        const curve = node('feFuncA', { type: 'table' }, node('feComponentTransfer', { result: 'mask' }, filter));
+        node('feComposite', { in: 'SourceGraphic', in2: 'mask', operator: 'in' }, filter);
+
+        const url = `url(#${id})`;
+        const blurFrom = blur + extraBlur;
+        let drawn = -1;
+
+        const render = (progress) => {
+          if (progress === drawn) return;
+          drawn = progress;
+          if (progress >= 1) {
+            target.style.filter = '';
+            target.style.visibility = 'visible';
+            return;
+          }
+          const front = progress * (1 + 2 * edge) - edge;
+          curve.setAttribute(
+            'tableValues',
+            LEVELS.map((level) => (floor + (1 - floor) * (1 - smoothstep(front - edge, front + edge, level))).toFixed(3)).join(' ')
+          );
+          target.style.filter = blurFrom > 0 ? `${url} blur(${(blurFrom * (1 - progress)).toFixed(2)}px)` : url;
+          target.style.visibility = progress <= 0 && floor <= 0 ? 'hidden' : 'visible';
+        };
+
+        render(0);
+        return {
+          render,
+          remove: () => {
+            svg.remove();
+            target.style.filter = '';
+            target.style.visibility = 'visible';
+          }
+        };
+      }
+
+      function applyStandardLook(target, effect, blurPx, initialOpacity, progress) {
+        if (progress >= 1) {
+          target.style.opacity = '1';
+          target.style.filter = '';
+          target.style.transform = '';
+          target.style.visibility = 'visible';
+          return;
+        }
+        const opacity = initialOpacity + (1 - initialOpacity) * Math.min(1, progress * 1.4);
+        target.style.opacity = opacity.toFixed(3);
+        target.style.visibility = opacity <= 0 ? 'hidden' : 'visible';
+
+        if (effect === 'focus') {
+          const b = (12 + blurPx) * (1 - progress);
+          const s = 0.97 + 0.03 * progress;
+          target.style.filter = `blur(${b.toFixed(2)}px)`;
+          target.style.transform = `scale(${s.toFixed(4)})`;
+        } else if (effect === 'develop') {
+          const g = 1 - progress;
+          const c = 0.55 + 0.45 * progress;
+          const br = 1.3 - 0.3 * progress;
+          const b = blurPx * (1 - progress);
+          target.style.filter = `grayscale(${g.toFixed(3)}) contrast(${c.toFixed(3)}) brightness(${br.toFixed(3)}) blur(${b.toFixed(2)}px)`;
+        } else if (blurPx > 0) {
+          const b = blurPx * (1 - progress);
+          target.style.filter = `blur(${b.toFixed(2)}px)`;
+          target.style.transform = `translateY(${((1 - progress) * 10).toFixed(2)}px)`;
+        } else {
+          target.style.transform = `translateY(${((1 - progress) * 12).toFixed(2)}px)`;
+        }
+      }
+
+      function orderStagger(items, from) {
+        const idx = items.map((_, i) => i);
+        if (from === 'end') return idx.reverse();
+        if (from === 'center') {
+          const c = (items.length - 1) / 2;
+          return idx.sort((a, b) => Math.abs(a - c) - Math.abs(b - c));
+        }
+        if (from === 'edges') {
+          const c = (items.length - 1) / 2;
+          return idx.sort((a, b) => Math.abs(b - c) - Math.abs(a - c));
+        }
+        if (from === 'random') return idx.sort(() => Math.random() - 0.5);
+        return idx;
+      }
+
+      function clearFadeEngine() {
+        activeFadeCleanup.forEach((fn) => fn());
+        activeFadeCleanup = [];
+      }
+
+      function refreshFadeEngine() {
+        clearFadeEngine();
+        const containers = Array.from(document.querySelectorAll('[data-fade-content]'));
+
+        if (reducedMotion) {
+          containers.forEach((el) => {
+            el.style.opacity = '1';
+            el.style.filter = '';
+            el.style.transform = '';
+            el.style.visibility = 'visible';
+            Array.from(el.children).forEach((child) => {
+              child.style.opacity = '1';
+              child.style.filter = '';
+              child.style.transform = '';
+              child.style.visibility = 'visible';
+            });
+          });
+          return;
+        }
+
+        const observer = 'IntersectionObserver' in window
+          ? new IntersectionObserver((entries, obs) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target._playFade?.();
+                  obs.unobserve(entry.target);
+                }
+              });
+            }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' })
+          : null;
+
+        activeFadeCleanup.push(() => observer?.disconnect());
+
+        containers.forEach((el) => {
+          const effect = el.dataset.effect || 'fade';
+          const duration = (parseFloat(el.dataset.duration || '0.85')) * 1000;
+          const delay = (parseFloat(el.dataset.delay || '0')) * 1000;
+          const blurPx = el.dataset.blur === 'true' ? 10 : Math.max(0, parseFloat(el.dataset.blur || '0'));
+          const easeFn = EASINGS[el.dataset.ease || 'power2.out'] || EASINGS['power2.out'];
+          const stagger = (parseFloat(el.dataset.stagger || '0')) * 1000;
+          const staggerFrom = el.dataset.staggerFrom || 'start';
+          const initialOpacity = clamp01(parseFloat(el.dataset.initialOpacity || '0'));
+          const trigger = el.dataset.trigger || 'scroll';
+          const isNoisy = NOISE_EFFECTS.includes(effect);
+
+          const targets = stagger > 0 && el.children.length ? Array.from(el.children) : [el];
+          const order = orderStagger(targets, staggerFrom);
+          const masks = isNoisy ? targets.map((t) => createNoiseMask(t, effect, initialOpacity, blurPx)) : [];
+
+          if (!isNoisy) {
+            targets.forEach((t) => applyStandardLook(t, effect, blurPx, initialOpacity, 0));
+          }
+
+          let rafId = 0;
+          let played = false;
+
+          const play = () => {
+            if (played) return;
+            played = true;
+            const startTime = performance.now() + delay;
+
+            const step = (now) => {
+              let allDone = true;
+              targets.forEach((t, i) => {
+                const slot = order.indexOf(i);
+                const localStart = startTime + slot * stagger;
+                const raw = (now - localStart) / Math.max(duration, 16);
+                const p = clamp01(raw);
+                if (p < 1) allDone = false;
+                const eased = easeFn(p);
+
+                if (isNoisy) {
+                  masks[i].render(eased);
+                  if (p >= 1) masks[i].remove();
+                } else {
+                  applyStandardLook(t, effect, blurPx, initialOpacity, eased);
+                }
+              });
+              if (!allDone) rafId = requestAnimationFrame(step);
+            };
+            rafId = requestAnimationFrame(step);
+          };
+
+          el._playFade = play;
+          activeFadeCleanup.push(() => {
+            cancelAnimationFrame(rafId);
+            masks.forEach((m) => m.remove());
+          });
+
+          if (trigger === 'mount' || !observer) {
+            play();
+          } else {
+            observer.observe(el);
+          }
+        });
+      }
+
+      /* ======================================================================
+         MEDIA SLOT HELPER (PLACEHOLDER / IMAGE / VIDEO)
+         ====================================================================== */
+      function getProjectTint(project) {
+        const theme = document.documentElement.getAttribute('data-theme') || 'light';
+        return project.tints[theme] || project.tints.light;
+      }
+
+      function renderMediaSlot(project, media, opts = {}) {
+        const bg = getProjectTint(project);
+        const expandSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
+        let content = '';
+
+        if (media.type === 'image' && media.src) {
+          content = `<img src="${media.src}" alt="${media.alt || media.caption}" loading="lazy" />`;
+        } else if (media.type === 'video' && media.src) {
+          content = opts.inLightbox
+            ? `<video src="${media.src}" poster="${media.poster || ''}" controls playsinline></video>`
+            : `<video src="${media.src}" poster="${media.poster || ''}" autoplay muted loop playsinline></video>`;
+        } else {
+          content = `
+            <div class="slot-center-label">
+              ${opts.peekTitle ? `<span class="slot-peek-title">${opts.peekTitle}</span>` : ''}
+              <span class="slot-meta">${media.label || 'Preview — replace with PNG or MP4'}</span>
+            </div>`;
+        }
+
+        const slotHtml = `
+          <div class="media-slot" data-project-id="${project.id}" style="background-color:${bg};">
+            ${opts.cornerIndex ? `<span class="slot-index tabular">${opts.cornerIndex}</span>` : ''}
+            ${media.type === 'placeholder' && media.ratio ? `<span class="slot-ratio tabular">${media.ratio}</span>` : ''}
+            ${content}
+            ${!opts.inLightbox ? `<span class="slot-expand-pill liquid-glass" aria-hidden="true">${expandSvg}</span>` : ''}
+          </div>`;
+
+        return opts.parallax ? `<div class="parallax-inner">${slotHtml}</div>` : slotHtml;
+      }
+
+      function syncAllTints() {
+        document.documentElement.style.setProperty('--project-tint', getProjectTint(PROJECTS[activeIdx]));
+        document.querySelectorAll('.media-slot').forEach((el) => {
+          const p = PROJECTS.find((item) => item.id === el.dataset.projectId);
+          if (p) el.style.backgroundColor = getProjectTint(p);
+        });
+      }
+
+      /* ======================================================================
+         HERO CAROUSEL & SIDE SCROLL RAIL
+         ====================================================================== */
+      function initHero() {
+        heroTrack.innerHTML = PROJECTS.map((p, i) => `
+          <div class="hero-slide ${i === activeIdx ? 'is-active' : ''}" data-idx="${i}">
+            ${renderMediaSlot(p, p.hero, {
+              cornerIndex: `${p.num} / 0${PROJECTS.length}`,
+              peekTitle: p.title,
+              parallax: false
+            })}
+          </div>
+        `).join('');
+
+        heroTrack.querySelectorAll('.hero-slide').forEach((slide) => {
+          slide.addEventListener('click', () => {
+            if (isDragging) return;
+            const idx = Number(slide.dataset.idx);
+            if (idx !== activeIdx) selectProject(idx, true);
+            else openLightboxForProject(0);
+          });
+        });
+      }
+
+      function initSideScrollRail() {
+        sideScrollRail.innerHTML = SECTION_INDEX.map((s, i) => `
+          <button class="rail-tick-btn ${i === 0 ? 'is-active' : ''}" data-target="${s.id}" aria-label="Jump to ${s.label}">
+            <span class="rail-tick"></span>
+          </button>
+        `).join('');
+
+        sideScrollRail.querySelectorAll('.rail-tick-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const el = document.getElementById(btn.dataset.target);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          });
+        });
+
+        sideScrollRail.addEventListener('mouseenter', () => {
+          clearTimeout(scrollIdleTimer);
+          railActivePill.classList.add('is-visible');
+          positionRailPill();
+        });
+        sideScrollRail.addEventListener('mouseleave', scheduleRailHide);
+      }
+
+      function positionRailPill() {
+        const activeBtn = sideScrollRail.querySelector('.rail-tick-btn.is-active');
+        if (!activeBtn) return;
+        const rect = activeBtn.getBoundingClientRect();
+        railActivePill.style.top = (rect.top + rect.height / 2) + 'px';
+      }
+
+      function showRailOnScroll() {
+        sideScrollRail.classList.add('is-scrolling');
+        railActivePill.classList.add('is-visible');
+        positionRailPill();
+        scheduleRailHide();
+      }
+
+      function scheduleRailHide() {
+        clearTimeout(scrollIdleTimer);
+        scrollIdleTimer = setTimeout(() => {
+          sideScrollRail.classList.remove('is-scrolling');
+          railActivePill.classList.remove('is-visible');
+        }, 1300);
+      }
+
+      /* ======================================================================
+         RENDER CASE STUDY
+         ====================================================================== */
+      function renderCaseStudy(project, animate = true) {
+        const nextProject = PROJECTS[(activeIdx + 1) % PROJECTS.length];
+
+        const build = () => {
+          breadcrumbTitle.textContent = project.title;
+          breadcrumbYear.textContent = project.year;
+          document.title = `${project.title} — Palak Pitroda`;
+          document.documentElement.style.setProperty('--project-tint', getProjectTint(project));
+
+          desktopIndexList.innerHTML = SECTION_INDEX.map((s, i) => `
+            <li><a href="#${s.id}" class="index-link ${i === 0 ? 'is-active' : ''}">${s.label}</a></li>
+          `).join('');
+
+          caseArticle.innerHTML = `
+            <header id="overview" class="project-header parallax-wrap" data-parallax="0.03" data-fade-content data-trigger="mount" data-effect="focus" data-duration="0.9">
+              <div class="project-title-row">
+                <h1 class="project-title">${project.title}</h1>
+                <span class="project-year tabular">${project.year}</span>
+              </div>
+              <p class="project-lead">${project.lead}</p>
+              <div class="tag-row">
+                ${project.tags.map((t) => `<span class="tag-pill">${t}</span>`).join('')}
+              </div>
+            </header>
+
+            <section class="meta-row-1 parallax-wrap" data-parallax="0.03" data-fade-content data-trigger="mount" data-effect="fade" data-blur="6" data-delay="0.1" aria-label="Project role and timeline">
+              <div><div class="meta-label">Role</div><div class="meta-value">${project.meta.role}</div></div>
+              <div><div class="meta-label">Timeline</div><div class="meta-value tabular">${project.meta.timeline}</div></div>
+              <div><div class="meta-label">Scope</div><div class="meta-value">${project.meta.scope}</div></div>
+            </section>
+
+            <section class="meta-tools-row parallax-wrap" data-parallax="0.035" aria-label="Tools used">
+              <div class="meta-label" style="margin-bottom:0;">Tools</div>
+              <div class="tools-logo-list" data-fade-content data-trigger="mount" data-effect="fade" data-blur="5" data-stagger="0.055" data-delay="0.18">
+                ${project.tools.map((tool) => `
+                  <span class="tool-tile" tabindex="0" data-tool="${tool}" aria-label="${tool}">
+                    ${TOOL_LOGOS[tool] || ''}
+                  </span>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="stats-grid" id="statsGrid" data-fade-content data-effect="focus" data-stagger="0.09" data-duration="0.8" aria-label="Headline outcomes">
+              ${project.stats.map((st, idx) => `
+                <div class="stat-card parallax-wrap" data-parallax="${(0.03 + idx * 0.022).toFixed(3)}">
+                  <div class="stat-num tabular" data-count-idx="${idx}">${st.num}</div>
+                  <div class="stat-desc">${st.desc}</div>
+                </div>
+              `).join('')}
+            </section>
+
+            <section id="tldr" class="tldr-section parallax-wrap" data-parallax="0.045" data-fade-content data-effect="mist" data-duration="1.1" aria-label="TLDR summary">
+              <div class="tldr-header">
+                <div class="tldr-heading-group">
+                  <h2 class="tldr-title">00 — TLDR</h2>
+                  <span class="tldr-counter tabular" id="tldrCounter">01 / 04</span>
+                </div>
+                <button class="tldr-toggle-btn" id="tldrViewAllBtn">View all</button>
+              </div>
+              <div class="tldr-tint-wrap">
+                <div class="tldr-glass-card liquid-glass" id="tldrGlassCard">
+                  <div class="specular-sheen"></div>
+                  <div class="tldr-body" id="tldrBody">
+                    <h3 class="tldr-q">${project.tldr[0].q}</h3>
+                    <p class="tldr-a">${project.tldr[0].a}</p>
+                  </div>
+                  <div class="tldr-footer" id="tldrFooter">
+                    <div class="tldr-segments" id="tldrSegments">
+                      <span class="tldr-seg is-active"></span>
+                      <span class="tldr-seg"></span>
+                      <span class="tldr-seg"></span>
+                      <span class="tldr-seg"></span>
+                    </div>
+                    <div class="tldr-nav-btns">
+                      <button class="pill-icon-btn" id="tldrPrev" aria-label="Previous TLDR">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 18l-6-6 6-6"/></svg>
+                      </button>
+                      <button class="pill-icon-btn" id="tldrNext" aria-label="Next TLDR">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18l6-6-6-6"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section id="sec-01" class="story-section parallax-wrap" data-parallax="0.04" data-fade-content data-effect="fade" data-blur="6" data-stagger="0.07">
+              <div class="chapter-head">
+                <span class="chapter-num tabular">01</span>
+                <h2 class="chapter-title">The Problem</h2>
+              </div>
+              ${project.problem.map((p) => `<p class="story-p">${p}</p>`).join('')}
+              <div class="need-card">
+                <div class="need-label">The Need</div>
+                <div class="need-text">${project.theNeed}</div>
+              </div>
+            </section>
+
+            <section id="sec-02" class="story-section parallax-wrap" data-parallax="0.04" data-fade-content data-effect="fade" data-blur="5" data-stagger="0.06">
+              <div class="chapter-head">
+                <span class="chapter-num tabular">02</span>
+                <h2 class="chapter-title">Constraints</h2>
+              </div>
+              <div class="constraints-list">
+                ${project.constraints.map((c) => `
+                  <div class="constraint-row">
+                    <div class="constraint-title">${c.title}</div>
+                    <div class="constraint-desc">${c.desc}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section id="sec-03" class="story-section parallax-wrap" data-parallax="0.04" data-fade-content data-effect="fade" data-blur="5" data-stagger="0.07">
+              <div class="chapter-head">
+                <span class="chapter-num tabular">03</span>
+                <h2 class="chapter-title">Research &amp; Audit</h2>
+              </div>
+              <p class="story-p">${project.researchText}</p>
+              <blockquote class="editorial-quote">
+                <p>${project.quote.text}</p>
+                <cite>${project.quote.cite}</cite>
+              </blockquote>
+            </section>
+
+            <section id="sec-04" class="story-section parallax-wrap" data-parallax="0.045" data-fade-content data-effect="fade" data-blur="6" data-stagger="0.08">
+              <div class="chapter-head">
+                <span class="chapter-num tabular">04</span>
+                <h2 class="chapter-title">The Decision</h2>
+              </div>
+              <div class="decision-grid">
+                <div class="decision-card">
+                  <div class="decision-label">Decision Taken</div>
+                  <p>${project.decisionTaken}</p>
+                </div>
+                <div class="decision-card">
+                  <div class="decision-label">What Happened</div>
+                  <p>${project.whatHappened}</p>
+                </div>
+              </div>
+            </section>
+
+            <section id="sec-05" class="story-section parallax-wrap" data-parallax="0.04">
+              <div data-fade-content data-effect="fade" data-blur="5" data-stagger="0.06">
+                <div class="chapter-head">
+                  <span class="chapter-num tabular">05</span>
+                  <h2 class="chapter-title">What I Built</h2>
+                </div>
+                <div class="deliverables-list">
+                  ${project.deliverables.map((d) => `
+                    <div class="deliverable-row">
+                      <div class="deliverable-name">${d.name}</div>
+                      <div class="deliverable-desc">${d.desc}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <figure class="case-figure" data-plate-idx="1" data-fade-content data-effect="develop" data-duration="1.1">
+                <div class="figure-frame">
+                  ${renderMediaSlot(project, project.plate1, { parallax: true })}
+                </div>
+                <figcaption class="figure-caption">${project.plate1.caption}</figcaption>
+              </figure>
+              <figure class="case-figure" data-plate-idx="2" data-fade-content data-effect="develop" data-duration="1.1">
+                <div class="figure-frame">
+                  ${renderMediaSlot(project, project.plate2, { parallax: true })}
+                </div>
+                <figcaption class="figure-caption">${project.plate2.caption}</figcaption>
+              </figure>
+            </section>
+
+            <section id="sec-06" class="story-section parallax-wrap" data-parallax="0.04">
+              <div data-fade-content data-effect="fade" data-blur="5" data-stagger="0.07">
+                <div class="chapter-head">
+                  <span class="chapter-num tabular">06</span>
+                  <h2 class="chapter-title">The Result</h2>
+                </div>
+                <p class="story-p">${project.resultText}</p>
+                <div class="review-grid">
+                  ${project.reviews.map((r) => `
+                    <div class="review-card">
+                      <p>${r.text}</p>
+                      <cite>${r.cite}</cite>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <figure class="case-figure" data-plate-idx="3" data-fade-content data-effect="develop" data-duration="1.1">
+                <div class="figure-frame">
+                  ${renderMediaSlot(project, project.plate3, { parallax: true })}
+                </div>
+                <figcaption class="figure-caption">${project.plate3.caption}</figcaption>
+              </figure>
+            </section>
+
+            <section id="sec-07" class="story-section parallax-wrap" data-parallax="0.04" data-fade-content data-effect="fade" data-blur="5" data-stagger="0.08">
+              <div class="chapter-head">
+                <span class="chapter-num tabular">07</span>
+                <h2 class="chapter-title">What I Learned</h2>
+              </div>
+              ${project.takeaways.map((t) => `
+                <div class="takeaway-item">
+                  <h3>${t.title}</h3>
+                  <p class="story-p">${t.text}</p>
+                </div>
+              `).join('')}
+              <div class="future-note">
+                <div class="future-note-label">Note from Future Palak</div>
+                <p>${project.futureNote}</p>
+              </div>
+            </section>
+
+            <button type="button" class="next-project-card" id="nextProjectBtn" data-fade-content data-effect="mist" data-duration="1.0">
+              <div>
+                <div class="next-project-label">Next project</div>
+                <div class="next-project-title">${nextProject.title} · ${nextProject.year}</div>
+              </div>
+              <span class="next-project-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </span>
+            </button>
+          `;
+
+          document.getElementById('nextProjectBtn').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => selectProject(activeIdx + 1, true), 260);
+          });
+
+          tldrIdx = 0;
+          tldrViewAll = false;
+          bindTldr(project);
+          bindFigures();
+          bindSpecularSheen(document.getElementById('tldrGlassCard'));
+          setupObservers(project);
+          updateIndexGlideBar();
+          refreshParallaxNodes();
+          refreshFadeEngine();
+        };
+
+        if (animate) {
+          caseShell.classList.add('is-switching');
+          setTimeout(() => {
+            build();
+            caseShell.classList.remove('is-switching');
+          }, 180);
+        } else {
+          build();
+        }
+      }
+
+      function animateStats(project) {
+        if (reducedMotion) return;
+        const duration = 520;
+        const start = performance.now();
+        const nodes = document.querySelectorAll('[data-count-idx]');
+        function tick(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          nodes.forEach((node) => {
+            const st = project.stats[Number(node.dataset.countIdx)];
+            if (!st) return;
+            const val = st.count * eased;
+            const formatted = st.decimals > 0 ? val.toFixed(st.decimals) : Math.round(val);
+            node.textContent = `${st.prefix}${formatted}${st.suffix}`;
+          });
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* ======================================================================
+         PROJECT SWITCHING & HERO CAROUSEL
+         ====================================================================== */
+      function selectProject(idx, scrollCarousel = false) {
+        const target = (idx + PROJECTS.length) % PROJECTS.length;
+        const changed = target !== activeIdx;
+        activeIdx = target;
+
+        const slides = heroTrack.querySelectorAll('.hero-slide');
+        slides.forEach((s, i) => s.classList.toggle('is-active', i === activeIdx));
+
+        if (scrollCarousel && slides[activeIdx]) {
+          const slide = slides[activeIdx];
+          const left = slide.offsetLeft - (heroTrack.clientWidth - slide.clientWidth) / 2;
+          heroTrack.scrollTo({ left, behavior: 'smooth' });
+        }
+
+        if (changed) {
+          renderCaseStudy(PROJECTS[activeIdx], true);
+          try { history.replaceState(null, '', '#' + PROJECTS[activeIdx].id); } catch (e) {}
+        }
+      }
+
+      heroPrev.addEventListener('click', () => selectProject(activeIdx - 1, true));
+      heroNext.addEventListener('click', () => selectProject(activeIdx + 1, true));
+
+      document.addEventListener('keydown', (e) => {
+        if (lightbox.classList.contains('is-open')) return;
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' && window.scrollY < 500) selectProject(activeIdx + 1, true);
+        if (e.key === 'ArrowLeft' && window.scrollY < 500) selectProject(activeIdx - 1, true);
+      });
+
+      [heroPrev, heroNext].forEach((btn) => {
+        btn.addEventListener('mousemove', (e) => {
+          if (reducedMotion) return;
+          const r = btn.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width / 2)) * 0.22;
+          const dy = (e.clientY - (r.top + r.height / 2)) * 0.22;
+          btn.style.transform = `translate(${dx}px, ${dy}px)`;
+        });
+        btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+      });
+
+      let isMouseDown = false;
+      let isDragging = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+
+      heroTrack.addEventListener('mousedown', (e) => {
+        isMouseDown = true;
+        isDragging = false;
+        startX = e.pageX - heroTrack.offsetLeft;
+        startScrollLeft = heroTrack.scrollLeft;
+        heroTrack.classList.add('is-dragging');
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isMouseDown) return;
+        const walk = (e.pageX - heroTrack.offsetLeft) - startX;
+        if (Math.abs(walk) > 6) isDragging = true;
+        heroTrack.scrollLeft = startScrollLeft - walk * 1.2;
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        heroTrack.classList.remove('is-dragging');
+        setTimeout(() => { isDragging = false; }, 40);
+      });
+
+      let snapTimer = null;
+      heroTrack.addEventListener('scroll', () => {
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(() => {
+          const center = heroTrack.scrollLeft + heroTrack.clientWidth / 2;
+          let closest = activeIdx;
+          let minDist = Infinity;
+          heroTrack.querySelectorAll('.hero-slide').forEach((s, i) => {
+            const dist = Math.abs(center - (s.offsetLeft + s.clientWidth / 2));
+            if (dist < minDist) {
+              minDist = dist;
+              closest = i;
+            }
+          });
+          if (closest !== activeIdx) selectProject(closest, false);
+        }, 90);
+      }, { passive: true });
+
+      /* ======================================================================
+         INTERACTIVE TLDR DECK + SPECULAR SHEEN
+         ====================================================================== */
+      function bindTldr(project) {
+        const card = document.getElementById('tldrGlassCard');
+        const body = document.getElementById('tldrBody');
+        const footer = document.getElementById('tldrFooter');
+        const counter = document.getElementById('tldrCounter');
+        const segments = document.getElementById('tldrSegments').querySelectorAll('.tldr-seg');
+        const viewAllBtn = document.getElementById('tldrViewAllBtn');
+        const prevBtn = document.getElementById('tldrPrev');
+        const nextBtn = document.getElementById('tldrNext');
+
+        function setSlide(next, dir) {
+          const outClass = dir >= 0 ? 'slide-out-left' : 'slide-out-right';
+          tldrIdx = (next + project.tldr.length) % project.tldr.length;
+          body.classList.add(outClass);
+          setTimeout(() => {
+            body.innerHTML = `<h3 class="tldr-q">${project.tldr[tldrIdx].q}</h3><p class="tldr-a">${project.tldr[tldrIdx].a}</p>`;
+            counter.textContent = `${String(tldrIdx + 1).padStart(2, '0')} / 04`;
+            segments.forEach((seg, i) => seg.classList.toggle('is-active', i === tldrIdx));
+            body.classList.remove(outClass);
+          }, 150);
+        }
+
+        prevBtn.addEventListener('click', () => setSlide(tldrIdx - 1, -1));
+        nextBtn.addEventListener('click', () => setSlide(tldrIdx + 1, 1));
+
+        let tx = 0;
+        card.addEventListener('touchstart', (e) => { tx = e.changedTouches[0].clientX; }, { passive: true });
+        card.addEventListener('touchend', (e) => {
+          if (tldrViewAll) return;
+          const dx = e.changedTouches[0].clientX - tx;
+          if (Math.abs(dx) > 40) setSlide(dx < 0 ? tldrIdx + 1 : tldrIdx - 1, dx < 0 ? 1 : -1);
+        }, { passive: true });
+
+        viewAllBtn.addEventListener('click', () => {
+          tldrViewAll = !tldrViewAll;
+          viewAllBtn.textContent = tldrViewAll ? 'Card view' : 'View all';
+          footer.style.display = tldrViewAll ? 'none' : 'flex';
+          if (tldrViewAll) {
+            body.innerHTML = `<div class="tldr-stacked">${project.tldr.map((item) => `
+              <div class="tldr-stacked-item">
+                <h3 class="tldr-q">${item.q}</h3>
+                <p class="tldr-a">${item.a}</p>
+              </div>`).join('')}</div>`;
+          } else {
+            setSlide(tldrIdx, 1);
+          }
+        });
+      }
+
+      function bindSpecularSheen(el) {
+        if (!el) return;
+        el.addEventListener('mousemove', (e) => {
+          if (reducedMotion) return;
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+      }
+
+      /* ======================================================================
+         FULLSCREEN LIGHTBOX
+         ====================================================================== */
+      function openLightboxForProject(startIndex) {
+        const p = PROJECTS[activeIdx];
+        lightboxItems = [p.hero, p.plate1, p.plate2, p.plate3];
+        lightboxIdx = startIndex;
+        renderLightbox();
+        lightbox.classList.add('is-open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function renderLightbox() {
+        const item = lightboxItems[lightboxIdx];
+        if (!item) return;
+        lightboxStage.innerHTML = renderMediaSlot(PROJECTS[activeIdx], item, { inLightbox: true, parallax: false });
+        lightboxCaption.textContent = item.caption || item.alt || '';
+        lightboxCounter.textContent = `${String(lightboxIdx + 1).padStart(2, '0')} / ${String(lightboxItems.length).padStart(2, '0')}`;
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('is-open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        lightboxStage.innerHTML = '';
+        document.body.style.overflow = '';
+      }
+
+      function bindFigures() {
+        document.querySelectorAll('.case-figure').forEach((fig) => {
+          fig.addEventListener('click', () => openLightboxForProject(Number(fig.dataset.plateIdx)));
+        });
+      }
+
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightboxPrev.addEventListener('click', () => {
+        lightboxIdx = (lightboxIdx - 1 + lightboxItems.length) % lightboxItems.length;
+        renderLightbox();
+      });
+      lightboxNext.addEventListener('click', () => {
+        lightboxIdx = (lightboxIdx + 1) % lightboxItems.length;
+        renderLightbox();
+      });
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('is-open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') { lightboxIdx = (lightboxIdx - 1 + lightboxItems.length) % lightboxItems.length; renderLightbox(); }
+        if (e.key === 'ArrowRight') { lightboxIdx = (lightboxIdx + 1) % lightboxItems.length; renderLightbox(); }
+      });
+
+      /* ======================================================================
+         SCROLL-SPY, STATS COUNT-UP & WHOLE-PAGE LERPED PARALLAX
+         ====================================================================== */
+      let spyObserver = null;
+      let statsObserver = null;
+      let statsCounted = false;
+
+      function updateIndexGlideBar() {
+        const activeLink = desktopIndexList.querySelector('.index-link.is-active');
+        if (!activeLink || !indexGlideBar) return;
+        indexGlideBar.style.transform = `translateY(${activeLink.offsetTop + 4}px)`;
+        indexGlideBar.style.height = (activeLink.offsetHeight - 8) + 'px';
+      }
+
+      function setActiveSection(sectionId) {
+        const meta = SECTION_INDEX.find((s) => s.id === sectionId) || SECTION_INDEX[0];
+        desktopIndexList.querySelectorAll('.index-link').forEach((l) => {
+          l.classList.toggle('is-active', l.getAttribute('href') === '#' + sectionId);
+        });
+        sideScrollRail.querySelectorAll('.rail-tick-btn').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.target === sectionId);
+        });
+        railActivePill.textContent = meta.short;
+        updateIndexGlideBar();
+        positionRailPill();
+      }
+
+      function setupObservers(project) {
+        if (spyObserver) spyObserver.disconnect();
+        if (statsObserver) statsObserver.disconnect();
+        statsCounted = false;
+
+        if ('IntersectionObserver' in window) {
+          const targets = SECTION_INDEX.map((s) => document.getElementById(s.id)).filter(Boolean);
+          spyObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) setActiveSection(entry.target.id);
+            });
+          }, { rootMargin: '-22% 0px -68% 0px' });
+          targets.forEach((t) => spyObserver.observe(t));
+
+          const statsGrid = document.getElementById('statsGrid');
+          if (statsGrid) {
+            statsObserver = new IntersectionObserver((entries, obs) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting && !statsCounted) {
+                  statsCounted = true;
+                  animateStats(project);
+                  obs.unobserve(entry.target);
+                }
+              });
+            }, { threshold: 0.2 });
+            statsObserver.observe(statsGrid);
+          }
+        }
+      }
+
+      let parallaxNodes = [];
+      let figureFrames = [];
+      let smoothY = window.scrollY;
+      let targetY = window.scrollY;
+      let rafRunning = false;
+
+      function refreshParallaxNodes() {
+        parallaxNodes = Array.from(document.querySelectorAll('.parallax-wrap'));
+        figureFrames = Array.from(document.querySelectorAll('.figure-frame'));
+      }
+
+      function parallaxLoop() {
+        const diff = targetY - smoothY;
+        smoothY += diff * 0.14;
+        const vh = window.innerHeight;
+
+        siteHeader.classList.toggle('is-scrolled', targetY > 10);
+        const heroBand = document.querySelector('.hero-band');
+        if (heroBand) {
+          headerBreadcrumb.classList.toggle('is-visible', heroBand.getBoundingClientRect().bottom < 72);
+        }
+
+        if (!reducedMotion) {
+          if (smoothY < vh * 1.1) {
+            heroTrack.querySelectorAll('.hero-slide').forEach((slide) => {
+              const isAct = slide.classList.contains('is-active');
+              const yOff = Math.min(26, smoothY * (isAct ? 0.055 : 0.095));
+              slide.style.transform = `translate3d(0, ${yOff}px, 0) scale(${isAct ? 1 : 0.94})`;
+            });
+          }
+
+          parallaxNodes.forEach((el) => {
+            const speed = parseFloat(el.dataset.parallax || '0.04');
+            const rect = el.getBoundingClientRect();
+            if (rect.bottom < -120 || rect.top > vh + 120) return;
+            const centerDelta = (rect.top + rect.height / 2 - vh / 2) / vh;
+            const offset = Math.max(-18, Math.min(18, centerDelta * speed * -260));
+            el.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
+          });
+
+          figureFrames.forEach((frame) => {
+            const rect = frame.getBoundingClientRect();
+            if (rect.bottom < -60 || rect.top > vh + 60) return;
+            const progress = (rect.top + rect.height / 2 - vh / 2) / vh;
+            const offset = Math.max(-24, Math.min(24, progress * -30));
+            const inner = frame.querySelector('.parallax-inner');
+            if (inner) inner.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
+          });
+        }
+
+        if (Math.abs(diff) > 0.3) requestAnimationFrame(parallaxLoop);
+        else rafRunning = false;
+      }
+
+      window.addEventListener('scroll', () => {
+        targetY = window.scrollY;
+        showRailOnScroll();
+        if (!rafRunning) {
+          rafRunning = true;
+          requestAnimationFrame(parallaxLoop);
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        updateIndexGlideBar();
+        positionRailPill();
+      });
+
+      document.getElementById('footerTopBtn').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      /* ======================================================================
+         APPEARANCE POPOVER (STUDIO LIGHT, WARM PAPER, INK DARK, REDUCED MOTION)
+         ====================================================================== */
+      const appearanceBtn = document.getElementById('appearanceBtn');
+      const appearancePopover = document.getElementById('appearancePopover');
+      const motionToggle = document.getElementById('motionToggle');
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        appearancePopover.querySelectorAll('.theme-option').forEach((opt) => {
+          const selected = opt.dataset.setTheme === theme;
+          opt.classList.toggle('is-selected', selected);
+          opt.setAttribute('aria-checked', String(selected));
+        });
+        syncAllTints();
+        try { localStorage.setItem('palak-theme', theme); } catch (e) {}
+      }
+
+      function applyReducedMotion(enabled) {
+        reducedMotion = enabled;
+        document.documentElement.setAttribute('data-reduced-motion', String(enabled));
+        motionToggle.setAttribute('aria-pressed', String(enabled));
+        if (enabled) {
+          parallaxNodes.forEach((el) => { el.style.transform = ''; });
+          document.querySelectorAll('.parallax-inner').forEach((el) => { el.style.transform = ''; });
+          heroTrack.querySelectorAll('.hero-slide').forEach((s) => { s.style.transform = ''; });
+        }
+        refreshFadeEngine();
+        try { localStorage.setItem('palak-reduced-motion', String(enabled)); } catch (e) {}
+      }
+
+      try {
+        const savedTheme = localStorage.getItem('palak-theme');
+        if (savedTheme) applyTheme(savedTheme);
+        if (localStorage.getItem('palak-reduced-motion') === 'true') applyReducedMotion(true);
+      } catch (e) {}
+
+      appearanceBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = !appearancePopover.classList.contains('is-open');
+        appearancePopover.classList.toggle('is-open', open);
+        appearanceBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      appearancePopover.querySelectorAll('.theme-option').forEach((opt) => {
+        opt.addEventListener('click', () => applyTheme(opt.dataset.setTheme));
+      });
+
+      motionToggle.addEventListener('click', () => {
+        applyReducedMotion(motionToggle.getAttribute('aria-pressed') !== 'true');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!appearancePopover.contains(e.target) && e.target !== appearanceBtn) {
+          appearancePopover.classList.remove('is-open');
+          appearanceBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      /* ======================================================================
+         LIVE IST CLOCK (HH:MM:SS IST · Surat)
+         ====================================================================== */
+      const istClock = document.getElementById('istClock');
+      function updateIST() {
+        try {
+          const str = new Intl.DateTimeFormat('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          }).format(new Date());
+          istClock.textContent = `${str} IST · Surat`;
+        } catch (e) {
+          istClock.textContent = 'IST · Surat';
+        }
+      }
+      updateIST();
+      setInterval(updateIST, 1000);
+
+      /* ======================================================================
+         INITIALIZE
+         ====================================================================== */
+      const hashId = window.location.hash.replace('#', '');
+      const initialIdx = PROJECTS.findIndex((p) => p.id === hashId);
+      if (initialIdx >= 0) activeIdx = initialIdx;
+
+      initHero();
+      initSideScrollRail();
+      renderCaseStudy(PROJECTS[activeIdx], false);
+      if (activeIdx > 0) setTimeout(() => selectProject(activeIdx, true), 60);
+    })();
+  </script>
+  <script>
+  (function () {
+    if (new URLSearchParams(window.location.search).get('embedded') === '1') {
+      const hdr = document.getElementById('siteHeader');
+      if (hdr) hdr.style.display = 'none';
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'PALAK_SET_THEME') {
+        const t = e.data.theme === 'paper' || e.data.theme === 'mist' ? 'warm' : e.data.theme;
+        document.documentElement.setAttribute('data-theme', t);
+        if (typeof syncAllTints === 'function') syncAllTints();
+      }
+    });
+  })();
+</script>
+</body>
+</html>
