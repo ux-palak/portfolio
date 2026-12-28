@@ -1,8 +1,6 @@
 'use client';
 
-import React, {WorkEmbed,
-  Children,
-  isValidElement,
+import React, {
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -12,1126 +10,520 @@ import React, {WorkEmbed,
 } from 'react';
 
 /* ============================================================================
-   1. REACT BITS <Folder /> COMPONENT
-      Shared-context layering: NO `isolate`, NO `perspective` on wrapper,
-      NO `z-index` on wrapper. `perspective()` is prepended to each child's
-      transform so:
-        - Back plate / shadow: zIndex 8
-        - Closed documents:    zIndex 10
-        - Front flap:          zIndex 12  (ALWAYS behind liquid-glass zIndex 20)
-        - Open documents:      zIndex 35  (pop out cleanly ABOVE liquid-glass!)
-        - Out / Drag / Focus:  zIndex 55 / 70 / 90
+   0. EASY CONFIGURATION — EDIT LINKS, TRACKS & PROJECTS HERE
    ============================================================================ */
 
-const TAU = Math.PI * 2;
-const STEP = 1 / 240;
-const MAX_ITEMS = 6;
-const DEFAULT_ITEMS = [{ title: 'Brand guidelines' }, { title: 'Launch plan' }, { title: 'Moodboard' }];
+// Leave empty ('') to show the built-in frosted placeholder page; add a URL (e.g. '/work.html') when ready.
+const PAGE_LINKS = {
+  ask: '',
+  work: '',
+  about: '',
+  updates: ''
+};
 
-const FLAP_REST = [
-  { x: 0.16, rise: 0, r: 3 },
-  { x: -0.17, rise: 0.05, r: -3.5 },
-  { x: 0, rise: 0.1, r: 0.5 },
-  { x: 0.25, rise: 0.08, r: 5 },
-  { x: -0.25, rise: 0.09, r: -5.5 },
-  { x: 0.08, rise: 0.12, r: 1.5 }
+// 5 Mood Tracks for the Vinyl Record Player. Add an MP3 path to `audioSrc` later; procedural lo-fi audio plays by default!
+const MUSIC_TRACKS = [
+  {
+    id: 'end-of-the-world',
+    title: 'End of the world',
+    artist: 'Sienna Spiro',
+    mood: 'Velvet Soul',
+    durationSec: 192,
+    audioSrc: '',
+    bpm: 74,
+    chords: [
+      [220.0, 261.63, 329.63, 392.0],
+      [174.61, 220.0, 261.63, 329.63],
+      [196.0, 246.94, 293.66, 392.0],
+      [164.81, 196.0, 246.94, 329.63]
+    ],
+    coverStyle: 'radial-gradient(circle at 38% 32%, #E4E4E7 0%, #9CA3AF 45%, #3F3F46 100%)',
+    accent: '#18181B'
+  },
+  {
+    id: 'midnight-coffee',
+    title: 'Midnight Coffee',
+    artist: 'Studio Tape 02',
+    mood: 'Lo-Fi Focus',
+    durationSec: 168,
+    audioSrc: '',
+    bpm: 82,
+    chords: [
+      [261.63, 329.63, 392.0, 493.88],
+      [220.0, 261.63, 329.63, 392.0],
+      [293.66, 349.23, 440.0, 523.25],
+      [196.0, 246.94, 329.63, 392.0]
+    ],
+    coverStyle: 'radial-gradient(circle at 35% 30%, #FDE68A 0%, #D97706 55%, #78350F 100%)',
+    accent: '#D97706'
+  },
+  {
+    id: 'monsoon-window',
+    title: 'Monsoon Window',
+    artist: 'Surat Rain',
+    mood: 'Calm Ambient',
+    durationSec: 210,
+    audioSrc: '',
+    bpm: 66,
+    chords: [
+      [196.0, 246.94, 293.66, 369.99],
+      [164.81, 196.0, 246.94, 329.63],
+      [146.83, 185.0, 220.0, 293.66],
+      [130.81, 164.81, 196.0, 246.94]
+    ],
+    coverStyle: 'radial-gradient(circle at 35% 30%, #DBEAFE 0%, #6366F1 55%, #1E1B4B 100%)',
+    accent: '#6366F1'
+  },
+  {
+    id: 'golden-hour-walk',
+    title: 'Golden Hour Walk',
+    artist: 'Paper Notes',
+    mood: 'Warm Acoustic',
+    durationSec: 184,
+    audioSrc: '',
+    bpm: 78,
+    chords: [
+      [293.66, 369.99, 440.0, 554.37],
+      [246.94, 293.66, 369.99, 440.0],
+      [196.0, 246.94, 293.66, 369.99],
+      [220.0, 277.18, 329.63, 440.0]
+    ],
+    coverStyle: 'radial-gradient(circle at 35% 30%, #FED7AA 0%, #EA580C 55%, #7C2D12 100%)',
+    accent: '#EA580C'
+  },
+  {
+    id: '8-bit-daydream',
+    title: '8-Bit Daydream',
+    artist: 'Pixel Room',
+    mood: 'Retro Chill',
+    durationSec: 156,
+    audioSrc: '',
+    bpm: 88,
+    chords: [
+      [261.63, 329.63, 392.0, 523.25],
+      [196.0, 246.94, 293.66, 392.0],
+      [220.0, 261.63, 329.63, 440.0],
+      [174.61, 220.0, 261.63, 349.23]
+    ],
+    coverStyle: 'radial-gradient(circle at 35% 30%, #D1FAE5 0%, #10B981 55%, #064E3B 100%)',
+    accent: '#10B981'
+  }
 ];
-const SPREAD_TURN = [5, -6, 4, -5, 6, -4];
-const SPREAD_DROP = [0.03, -0.04, 0.04, -0.02, 0.03, -0.04];
-const DROP_TURN = [-6, 4, -3, 7, -5, 3];
-const FLAP_ANGLES = { open: -64, receive: -30, peek: -15, rest: 0 };
-const LAYERS = { open: 35, out: 55, drag: 70, focus: 90 };
+
+const PROJECTS = [
+  {
+    id: 'mumbai-metro',
+    title: 'Mumbai Metro\nConnect 3',
+    flatTitle: 'Mumbai Metro Connect 3',
+    cardBg: '#FCEAD9',
+    year: '2025',
+    tag: '0→1 Transit App',
+    summary:
+      "Designed Mumbai Metro Connect 3 from scratch for MMRC's underground Line 3. Pinned full-brightness QR gate passes to the home screen, cut journey planning time by 50%, grew DAU by 35%, and earned a 4.6★ App Store rating."
+  },
+  {
+    id: 'dmc-sampark',
+    title: 'DMC\nSampark',
+    flatTitle: 'DMC Sampark',
+    cardBg: '#EBE5FF',
+    year: '2023',
+    tag: 'Civic Tech',
+    summary:
+      'Built a 3-step photo-and-GPS civic grievance platform deployed across Silvassa and 4+ smart cities. Served 100K+ citizens, sped up issue resolution by 45%, and cut accessibility complaints by 60%.'
+  },
+  {
+    id: 'vista-erp',
+    title: 'Vista ERP',
+    flatTitle: 'Vista ERP',
+    cardBg: '#FCEAD9',
+    year: '2024',
+    tag: 'Enterprise LIMS',
+    summary:
+      'Consolidated 14-step legacy lab forms into a keyboard-first split-pane LIMS workbench for IOCL, FSSAI, FDDI, and NIFTEM labs—cutting manual audit errors by 40% and lifting revenue by 15%.'
+  },
+  {
+    id: 'gemxstore',
+    title: 'GEMXSTORE',
+    flatTitle: 'GEMXSTORE',
+    cardBg: '#E5F4EC',
+    year: '2023',
+    tag: 'B2B Marketplace',
+    summary:
+      'Created a high-precision 4C faceted search, side-by-side stone comparison tray, and live counter-offer flow for Surat & Mumbai wholesale diamond buyers—making checkout 3x faster and lifting engagement 30%.'
+  }
+];
+
+const SURFACES = [
+  { id: 'light', name: 'Studio Light', bg: '#F8F8F8', dark: false },
+  { id: 'paper', name: 'Warm Paper', bg: '#F6F3EC', dark: false },
+  { id: 'mist', name: 'Soft Mist', bg: '#F2F5F8', dark: false },
+  { id: 'dark', name: 'Cozy Dark', bg: '#121316', dark: true }
+];
+
+const ACCENTS = [
+  { id: 'gold', name: 'Sunburst Gold', color: '#F2BC1B' },
+  { id: 'cobalt', name: 'Cobalt', color: '#3D8BFF' },
+  { id: 'sage', name: 'Sage', color: '#4F9A6E' },
+  { id: 'coral', name: 'Coral', color: '#EE6A59' }
+];
+
+const SUGGESTED_PROMPTS = {
+  Personal: [
+    { id: 'who', text: 'Who is Palak, really?', icon: 'head' },
+    { id: 'story', text: "What's his story?", icon: 'portrait', bold: true },
+    { id: 'diff', text: 'What makes him different from other designers?', icon: 'briefcase' }
+  ],
+  Work: [
+    { id: 'key', text: 'What are the key projects of Palak?', icon: 'briefcase', bold: true },
+    { id: 'bridge', text: 'How does he bridge design & code?', icon: 'head' },
+    { id: 'metro', text: 'Tell me about Mumbai Metro Connect 3', icon: 'portrait' }
+  ],
+  Fun: [
+    { id: 'pets', text: 'Tell me about the cat & beagle', icon: 'portrait' },
+    { id: 'coffee', text: 'Brew a coffee in the studio', icon: 'head', bold: true },
+    { id: 'vinyl', text: 'Play some music on the vinyl', icon: 'briefcase' }
+  ]
+};
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-const parseColor = (() => {
-  let context = null;
-  const cache = new Map();
-  return value => {
-    const key = String(value);
-    if (cache.has(key)) return cache.get(key);
-    let rgb = [242, 188, 27];
-    if (typeof document !== 'undefined') {
-      context ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-      if (context) {
-        context.clearRect(0, 0, 1, 1);
-        context.fillStyle = '#f2bc1b';
-        context.fillStyle = key;
-        context.fillRect(0, 0, 1, 1);
-        rgb = Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
-      }
-    }
-    cache.set(key, rgb);
-    return rgb;
-  };
-})();
-
-const mixRgb = (rgb, target, amount) => rgb.map((channel, i) => Math.round(channel + (target[i] - channel) * amount));
-const rgbString = rgb => `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
-const luma = rgb => (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
-
-const multiply = (a, b) => {
-  const out = new Array(16);
-  for (let col = 0; col < 4; col++) {
-    for (let row = 0; row < 4; row++) {
-      out[col * 4 + row] =
-        a[row] * b[col * 4] + a[4 + row] * b[col * 4 + 1] + a[8 + row] * b[col * 4 + 2] + a[12 + row] * b[col * 4 + 3];
-    }
-  }
-  return out;
+const clamp01 = v => clamp(v, 0, 1);
+const smoothstep = (from, to, v) => {
+  const t = clamp01((v - from) / (to - from));
+  return t * t * (3 - 2 * t);
 };
 
-const chain = (...list) => list.reduce(multiply);
-const move = (x, y, z = 0) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
-const stretch = (x, y) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+/* ============================================================================
+   1. ZERO-DEPENDENCY <FadeContent /> (React Bits API — Mist / Focus / Fade)
+   ============================================================================ */
 
-const turnX = degrees => {
-  const r = (degrees * Math.PI) / 180;
-  const c = Math.cos(r);
-  const s = Math.sin(r);
-  return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1];
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const NOISE_EFFECTS = ['dissolve', 'mist', 'pixel'];
+const FADE_LEVELS = Array.from({ length: 33 }, (_, i) => 1 / (1 + Math.exp(-10.8 * (i / 32 - 0.5))));
+let fadeMaskCounter = 0;
+
+const FADE_EASINGS = {
+  none: t => t,
+  'power2.out': t => 1 - Math.pow(1 - t, 3),
+  'power3.out': t => 1 - Math.pow(1 - t, 4),
+  'expo.out': t => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t))
 };
 
-const turnY = degrees => {
-  const r = (degrees * Math.PI) / 180;
-  const c = Math.cos(r);
-  const s = Math.sin(r);
-  return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1];
-};
+function createNoiseMask(target, kind, floor, extraBlur) {
+  const box = target.getBoundingClientRect();
+  const size = Math.sqrt(Math.max(box.width * box.height, 1));
+  const cfg =
+    kind === 'mist'
+      ? { frequency: clamp(4 / size, 0.004, 0.02), octaves: 3, edge: 0.35, blur: 8, block: 0 }
+      : kind === 'pixel'
+        ? { frequency: 0.5 / (2 * Math.round(clamp(size / 32, 6, 24) / 2)), octaves: 1, edge: 0.06, blur: 0, block: 12 }
+        : { frequency: 0.6, octaves: 1, edge: 0.15, blur: 0, block: 0 };
 
-const turnZ = degrees => {
-  const r = (degrees * Math.PI) / 180;
-  const c = Math.cos(r);
-  const s = Math.sin(r);
-  return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-};
-
-const toCss = (m, depth) =>
-  `perspective(${depth}px) matrix3d(${m.map(v => (Math.abs(v) < 1e-7 ? 0 : Number(v.toFixed(6)))).join(', ')})`;
-
-const measureFolder = (scale, labelWidth, hasLabel, tabPosition) => {
-  const w = 224 * scale;
-  const h = 176 * scale;
-  const tabH = 20 * scale;
-  const r = 12 * scale;
-  const shoulder = tabH * 0.75;
-  const frontTop = tabH + h * 0.28;
-  const corners = [r, r, r, r];
-  const maxTab = w - corners[0] - corners[1] - shoulder * 2 - 10 * scale;
-  const tabW = clamp(hasLabel ? labelWidth + 14 * scale + shoulder : w * 0.34, Math.min(w * 0.3, maxTab), maxTab);
-  const tabX =
-    tabPosition === 'left'
-      ? corners[0] + 5 * scale + shoulder
-      : tabPosition === 'center'
-        ? (w - tabW) / 2
-        : w - corners[1] - 5 * scale - shoulder - tabW;
-  const docW = w * 0.56;
-  return {
-    scale,
-    w,
-    h,
-    tabH,
-    r,
-    shoulder,
-    corners,
-    tabW,
-    tabX,
-    frontTop,
-    frontH: tabH + h - frontTop,
-    docW,
-    docH: docW * 1.24
-  };
-};
-
-const backPath = g => {
-  const { w, h, tabX, tabW, tabH, shoulder } = g;
-  const [tl, tr, br, bl] = g.corners;
-  const top = tabH;
-  const bottom = tabH + h;
-  return [
-    `M 0 ${top + tl}`,
-    `Q 0 ${top} ${tl} ${top}`,
-    `L ${tabX - shoulder} ${top}`,
-    `C ${tabX} ${top} ${tabX} 0 ${tabX + shoulder} 0`,
-    `L ${tabX + tabW - shoulder} 0`,
-    `C ${tabX + tabW} 0 ${tabX + tabW} ${top} ${tabX + tabW + shoulder} ${top}`,
-    `L ${w - tr} ${top}`,
-    `Q ${w} ${top} ${w} ${top + tr}`,
-    `L ${w} ${bottom - br}`,
-    `Q ${w} ${bottom} ${w - br} ${bottom}`,
-    `L ${bl} ${bottom}`,
-    `Q 0 ${bottom} 0 ${bottom - bl}`,
-    'Z'
-  ].join(' ');
-};
-
-const THEMES = {
-  dark: {
-    '--folder-ground': 'rgba(0, 0, 0, 0.42)',
-    '--folder-ground-soft': 'rgba(0, 0, 0, 0.26)',
-    '--folder-focus': '#ffffff'
-  },
-  light: {
-    '--folder-ground': 'rgba(24, 22, 40, 0.14)',
-    '--folder-ground-soft': 'rgba(24, 22, 40, 0.08)',
-    '--folder-focus': '#18181b'
-  }
-};
-
-const LAYER = 'absolute top-0 left-0 origin-top-left will-change-transform';
-const FACE = 'absolute inset-0 overflow-hidden';
-const PAPER_SHADOW =
-  '0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 calc(2px * var(--folder-scale)) calc(5px * var(--folder-scale)) rgba(0, 0, 0, 0.12), 0 calc((4px + var(--folder-lift, 0) * 14px) * var(--folder-scale)) calc((10px + var(--folder-lift, 0) * 24px) * var(--folder-scale)) rgba(0, 0, 0, calc(0.10 + var(--folder-lift, 0) * 0.12))';
-const FACE_LIGHT =
-  'linear-gradient(rgba(255, 255, 255, var(--folder-glint, 0)), rgba(255, 255, 255, var(--folder-glint, 0))), rgba(0, 0, 0, var(--folder-dim, 0))';
-const INSIDE_FILL = 'linear-gradient(180deg, var(--folder-inside-top), var(--folder-inside-bottom))';
-
-const placeFlap = (rank, count, phase, layout, g, pointer) => {
-  const rest = FLAP_REST[rank] ?? FLAP_REST[FLAP_REST.length - 1];
-  const floor = g.tabH + g.h - 5 * g.scale - g.docH / 2;
-  const mid = (count - 1) / 2;
-  if (phase === 'open') {
-    // Lift high above the folder & liquid-glass top edge so documents fan out cleanly in the foreground
-    const lift = g.tabH - g.h * 0.46;
-    const gap = 14 * g.scale;
-    const fit = Math.min(1.02, (g.w * 2.55 - gap * (count - 1)) / (count * g.docW));
-    const step = g.docW * fit + gap;
-    const tidy = layout === 'row';
-    return {
-      x: g.w / 2 + (rank - mid) * step,
-      y: lift + (tidy ? 0 : SPREAD_DROP[rank] * g.h * 0.7),
-      z: 0,
-      r: tidy ? 0 : SPREAD_TURN[rank] * 0.65,
-      ry: 0,
-      s: fit
-    };
-  }
-  const part = phase === 'receive' ? 1.7 : phase === 'peek' ? 1.3 : 1;
-  const x = g.w / 2 + rest.x * g.w * part;
-  if (phase === 'rest') return { x, y: floor - rest.rise * g.h, z: 0, r: rest.r, ry: 0, s: 1 };
-  const near = phase === 'peek' && pointer != null ? Math.max(0, 1 - Math.abs(pointer - x) / (g.w * 0.32)) : 0;
-  const rise = rest.rise + (phase === 'receive' ? 0.03 : 0.11);
-  return { x, y: floor - rise * g.h - near * near * g.h * 0.09, z: 0, r: rest.r * 1.6, ry: 0, s: 1 };
-};
-
-const ProjectDocCard = ({ item, isFocused }) => (
-  <div className="box-border flex h-full w-full flex-col justify-between p-2.5 bg-white text-[#18181B] select-none">
-    <div>
-      {/* Mini colorful visual thumbnail */}
-      <div
-        className="w-full rounded-[5px] mb-1.5 relative overflow-hidden flex items-end p-1.5"
-        style={{
-          height: isFocused ? '44%' : '42%',
-          background: item.thumbBg || 'linear-gradient(135deg, #F4F4F5, #E4E4E7)'
-        }}
-      >
-        <span className="inline-block rounded-full bg-white/90 px-1.5 py-0.5 text-[7px] font-semibold tracking-tight text-[#18181B] shadow-sm">
-          {item.tag || 'Case Study'}
-        </span>
-      </div>
-      <div className="text-[9.5px] font-semibold leading-[1.2] tracking-[-0.015em] text-[#18181B] truncate">
-        {item.title}
-      </div>
-      <div className="text-[7.5px] leading-[1.3] text-[#71717A] mt-0.5 line-clamp-2">
-        {item.description}
-      </div>
-    </div>
-    <div className="flex items-center justify-between pt-1 border-t border-black/[0.06]">
-      <span className="text-[7px] font-medium text-[#A1A1AA]">{item.year || '2025'}</span>
-      <span className="text-[7.5px] font-semibold text-[#18181B]">{isFocused ? 'Esc to close' : 'View →'}</span>
-    </div>
-  </div>
-);
-
-const Folder = ({
-  items,
-  label,
-  frontContent,
-  color = '#F2BC1B',
-  paperColor = '#ffffff',
-  tabPosition = 'left',
-  layout = 'spread',
-  size = 0.72,
-  openOn = 'click',
-  open,
-  defaultOpen = false,
-  onOpenChange,
-  onItemClick,
-  onItemDrop,
-  draggable = true,
-  zoomOnClick = true,
-  peek = true,
-  intro = true,
-  tilt = 0.5,
-  bounce = 0.4,
-  speed = 1,
-  closeOnOutsideClick = true,
-  theme = 'light',
-  className = '',
-  style,
-  children
-}) => {
-  const rootRef = useRef(null);
-  const backRef = useRef(null);
-  const frontRef = useRef(null);
-  const groundRef = useRef(null);
-  const itemRefs = useRef([]);
-  const measureRef = useRef(null);
-  const engineRef = useRef(null);
-  const [internalOpen, setInternalOpen] = useState(defaultOpen);
-  const [labelWidth, setLabelWidth] = useState(0);
-  const [outside, setOutside] = useState([]);
-  const [focusedIndex, setFocusedIndex] = useState(-1);
-  const isControlled = open !== undefined;
-  const isOpen = isControlled ? Boolean(open) : internalOpen;
-
-  const entries = useMemo(() => {
-    const custom = Children.toArray(children).filter(isValidElement);
-    const source = custom.length ? custom : items?.length ? items : DEFAULT_ITEMS;
-    return source.slice(0, MAX_ITEMS);
-  }, [children, items]);
-  const count = entries.length;
-
-  const scale = Math.max(0.3, Number(size) || 1);
-  const g = measureFolder(scale, labelWidth, Boolean(label), tabPosition);
-  const total = g.tabH + g.h;
-
-  useIsomorphicLayoutEffect(() => {
-    const node = measureRef.current;
-    if (!node) return undefined;
-    let active = true;
-    const measure = () => {
-      if (active) setLabelWidth(node.offsetWidth);
-    };
-    measure();
-    document.fonts?.ready.then(measure);
-    return () => {
-      active = false;
-    };
-  }, [label, scale]);
-
-  const setOpen = useCallback(
-    next => {
-      const value = typeof next === 'function' ? next(isOpen) : next;
-      if (!isControlled) setInternalOpen(value);
-      if (value !== isOpen) onOpenChange?.(value);
-    },
-    [isControlled, isOpen, onOpenChange]
-  );
-
-  const setOpenRef = useRef(setOpen);
-  setOpenRef.current = setOpen;
-
-  const rgb = parseColor(color);
-  const paper = parseColor(paperColor);
-  const backTone = mixRgb(rgb, [0, 0, 0], 0.14);
-  const insideTop = rgbString(mixRgb(rgb, [0, 0, 0], 0.06));
-  const insideBottom = rgbString(backTone);
-
-  const settingsRef = useRef(null);
-  settingsRef.current = {
-    open: isOpen,
-    layout,
-    openOn,
-    peek,
-    intro,
-    draggable,
-    zoomOnClick,
-    closeOnOutsideClick,
-    onItemClick,
-    onItemDrop,
-    tilt: clamp(tilt, 0, 1.5),
-    bounce: clamp(bounce, 0, 1),
-    speed: clamp(speed, 0.2, 3),
-    count,
-    entries,
-    depth: Math.round(Math.max(g.w, g.h) * 5),
-    g
+  const node = (name, attrs, parent) => {
+    const child = document.createElementNS(SVG_NS, name);
+    Object.entries(attrs).forEach(([k, v]) => child.setAttribute(k, String(v)));
+    parent.appendChild(child);
+    return child;
   };
 
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return undefined;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const svg = node('svg', { width: 0, height: 0, 'aria-hidden': 'true' }, document.body);
+  svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+  const id = `fade-mask-${(fadeMaskCounter += 1)}`;
+  const filter = node('filter', { id, x: '-10%', y: '-10%', width: '120%', height: '120%', 'color-interpolation-filters': 'sRGB' }, svg);
+  node('feTurbulence', {
+    type: 'fractalNoise',
+    baseFrequency: cfg.frequency,
+    numOctaves: cfg.octaves,
+    seed: Math.floor(Math.random() * 1000),
+    result: 'noise'
+  }, filter);
+  node('feColorMatrix', { in: 'noise', type: 'matrix', values: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.43 0 0 0 -0.21' }, filter);
+  const curve = node('feFuncA', { type: 'table' }, node('feComponentTransfer', { result: 'mask' }, filter));
+  node('feComposite', { in: 'SourceGraphic', in2: 'mask', operator: 'in' }, filter);
 
-    const spring = value => ({ value, velocity: 0 });
-    const state = {
-      raf: 0,
-      last: 0,
-      ready: false,
-      hovered: false,
-      pressed: false,
-      pointerX: 0,
-      pointerY: 0,
-      deskX: 0,
-      deskY: 0,
-      hoveredItem: -1,
-      phase: 'rest',
-      previous: 'rest',
-      changedAt: 0,
-      front: spring(0),
-      rx: spring(0),
-      ry: spring(0),
-      lift: spring(0),
-      squash: spring(1),
-      items: [],
-      focus: -1,
-      drag: null,
-      receiving: false,
-      receiveUntil: 0,
-      suppressClick: false,
-      dropCount: 0,
-      intro: { phase: 'done', start: 0, opening: false },
-      appear: 1
-    };
+  const url = `url(#${id})`;
+  const blurFrom = cfg.blur + extraBlur;
 
-    const ensureItems = n => {
-      while (state.items.length < n) {
-        state.items.push({
-          x: spring(0),
-          y: spring(0),
-          z: spring(0),
-          r: spring(0),
-          ry: spring(0),
-          s: spring(1),
-          hover: spring(0),
-          mx: spring(0),
-          my: spring(0),
-          alpha: spring(1),
-          place: 'inside',
-          rank: 0,
-          layer: 'inside',
-          elevated: false,
-          insertUntil: 0,
-          outX: 0,
-          outY: 0,
-          outR: 0,
-          outS: 1,
-          outOrder: 0,
-          localX: 0,
-          localY: 0,
-          fresh: true
-        });
-      }
-      if (state.items.length > n) {
-        state.items.length = n;
-        if (state.focus >= n) {
-          state.focus = -1;
-          setFocusedIndex(-1);
-        }
-        syncOutside();
-      }
-    };
-
-    const syncOutside = () => {
-      const list = [];
-      state.items.forEach((item, index) => {
-        if (item.place === 'out') list.push(index);
-      });
-      setOutside(previous =>
-        previous.length === list.length && previous.every((value, i) => value === list[i]) ? previous : list
-      );
-    };
-
-    const integrate = (item, target, omega, zeta, dt) => {
-      const k = omega * omega;
-      const d = 2 * zeta * omega;
-      const steps = Math.max(1, Math.ceil(dt / STEP));
-      const step = dt / steps;
-      for (let i = 0; i < steps; i++) {
-        item.velocity += (k * (target - item.value) - d * item.velocity) * step;
-        item.value += item.velocity * step;
-      }
-      return Math.abs(target - item.value) > 0.01 || Math.abs(item.velocity) > 0.01;
-    };
-
-    const snap = (item, value) => {
-      item.value = value;
-      item.velocity = 0;
-    };
-
-    const toDesk = (clientX, clientY) => {
-      const box = root.getBoundingClientRect();
-      const kx = root.offsetWidth / (box.width || 1);
-      const ky = root.offsetHeight / (box.height || 1);
-      return [(clientX - box.left) * kx, (clientY - box.top) * ky];
-    };
-
-    const overFolder = (x, y) => {
-      const { g: geometry } = settingsRef.current;
-      return x >= 0 && x <= geometry.w && y >= 0 && y <= geometry.tabH + geometry.h;
-    };
-
-    const velocityOf = samples => {
-      if (samples.length < 2) return [0, 0];
-      const first = samples[0];
-      const last = samples[samples.length - 1];
-      const span = Math.max(0.016, (last[0] - first[0]) / 1000);
-      return [(last[1] - first[1]) / span, (last[2] - first[2]) / span];
-    };
-
-    const phaseOf = (s, time) => {
-      if (s.open) return 'open';
-      if (state.receiving || time < state.receiveUntil) return 'receive';
-      if (s.peek && state.hovered && !state.drag?.active) return 'peek';
-      return 'rest';
-    };
-
-    const place = (rank, inside, phase, s) => {
-      const pointer = state.hovered ? ((state.pointerX + 1) / 2) * s.g.w : null;
-      return placeFlap(rank, inside, phase, s.layout, s.g, pointer);
-    };
-
-    const frame = now => {
-      state.raf = 0;
-      const s = settingsRef.current;
-      const { g: geometry } = s;
-      ensureItems(s.count);
-      const time = now / 1000;
-      const dt = state.last ? Math.min(0.05, (now - state.last) / 1000) : 1 / 60;
-      state.last = now;
-      const zeta = reduce ? 1 : 1 - 0.72 * s.bounce;
-      const frontOmega = TAU * 2 * s.speed;
-      const itemOmega = TAU * 2.1 * s.speed;
-      const soft = TAU * 1.6 * s.speed;
-      const phase = phaseOf(s, time);
-      if (phase !== state.phase) {
-        state.previous = state.phase;
-        state.phase = phase;
-        state.changedAt = now;
-      }
-      const elapsed = (now - state.changedAt) / 1000;
-      let busy = time < state.receiveUntil;
-
-      const ranks = [];
-      state.items.forEach((item, index) => {
-        if (item.place === 'inside') ranks.push(index);
-      });
-      const inside = ranks.length;
-      ranks.forEach((index, rank) => {
-        state.items[index].rank = rank;
-      });
-      if (state.focus >= 0 && phase !== 'open' && state.items[state.focus]?.place === 'inside') {
-        state.focus = -1;
-        setFocusedIndex(-1);
-      }
-
-      const closing = state.previous === 'open' && phase !== 'open';
-      const frontDelay = closing && !reduce ? (0.06 + 0.03 * inside) / s.speed : 0;
-      const frontPhase = elapsed < frontDelay ? state.previous : phase;
-      const frontTarget = FLAP_ANGLES[frontPhase];
-
-      if (!state.ready) {
-        state.ready = true;
-        snap(state.front, frontTarget);
-        state.items.forEach(item => {
-          const slot = place(item.rank, inside, phase, s);
-          snap(item.x, slot.x);
-          snap(item.y, slot.y);
-          snap(item.z, slot.z);
-          snap(item.r, slot.r);
-          snap(item.ry, slot.ry);
-          snap(item.s, slot.s);
-          snap(item.alpha, 1);
-          snap(item.hover, 0);
-          item.fresh = false;
-        });
-      }
-
-      busy = integrate(state.front, frontTarget, frontOmega, zeta, dt) || busy;
-      if (state.front.value > 0) {
-        state.front.value = -state.front.value;
-        state.front.velocity = -state.front.velocity * (0.2 + 0.35 * s.bounce);
-      }
-      if (elapsed < frontDelay) busy = true;
-
-      const engaged = state.hovered && !reduce;
-      busy = integrate(state.rx, engaged ? -state.pointerY * 7 * s.tilt : 0, soft, 1, dt) || busy;
-      busy = integrate(state.ry, engaged ? state.pointerX * 9 * s.tilt : 0, soft, 1, dt) || busy;
-      busy = integrate(state.lift, state.hovered && phase !== 'open' ? 1 : 0, soft, 1, dt) || busy;
-      busy = integrate(state.squash, state.pressed ? 0.975 : 1, TAU * 3.2, 0.6, dt) || busy;
-
-      const opening = phase === 'open' && state.previous !== 'open';
-      const drag = state.drag?.active ? state.drag : null;
-      const hover = state.hoveredItem;
-      const hovering = !drag && hover >= 0 && state.items[hover] ? state.items[hover] : null;
-      const lead =
-        hovering && hovering.place === 'inside' && phase === 'open' ? place(hovering.rank, inside, 'open', s) : null;
-      const focusScale = clamp(((geometry.tabH + geometry.h) * 1.45) / geometry.docH, 1.5, 2.3);
-      const focusY = geometry.tabH - geometry.h * 0.25;
-
-      state.items.forEach((item, index) => {
-        if (item.fresh) {
-          const start = place(item.rank, inside, 'rest', s);
-          snap(item.x, start.x);
-          snap(item.y, start.y);
-          snap(item.r, start.r);
-          item.fresh = false;
-        }
-        let target;
-        let omega = itemOmega;
-        let damping = zeta;
-        let lift = 0;
-        let magnet = false;
-        if (state.focus === index) {
-          target = { x: geometry.w / 2 - 40 * geometry.scale, y: focusY, z: 0, r: 0, ry: 0, s: focusScale };
-          lift = 2.4;
-          item.layer = 'focus';
-        } else if (drag && drag.index === index) {
-          const [vx] = velocityOf(drag.samples);
-          target = {
-            x: state.deskX + drag.grabX,
-            y: state.deskY + drag.grabY,
-            z: 0,
-            r: clamp(vx * 0.012, -14, 14),
-            ry: 0,
-            s: drag.scale * 1.06
-          };
-          omega = TAU * 5;
-          damping = 0.78;
-          lift = 1.4;
-          item.elevated = true;
-          item.layer = 'drag';
-        } else if (item.place === 'out') {
-          target = { x: item.outX, y: item.outY, z: 0, r: item.outR, ry: 0, s: item.outS };
-          lift = hover === index ? 1 : 0.15;
-          magnet = hover === index;
-          item.layer = 'out';
-        } else {
-          const delay = reduce
-            ? 0
-            : opening
-              ? (0.04 + item.rank * 0.045) / s.speed
-              : (item.rank * 0.03) / s.speed;
-          const active = elapsed >= delay ? phase : state.previous;
-          target = place(item.rank, inside, active, s);
-          if (elapsed < delay) busy = true;
-          if (item.insertUntil > time) {
-            busy = true;
-            target = { ...target, y: Math.min(target.y, geometry.frontTop - geometry.docH * 0.5 * target.s - 8 * geometry.scale) };
-            item.layer = 'drag';
-            lift = 0.6;
-          } else {
-            item.insertUntil = 0;
-            item.elevated = false;
-            // CRITICAL: Only elevate to 'open' (zIndex 35) when folder is open; stay 'inside' (zIndex 10) when closed!
-            item.layer = active === 'open' ? 'open' : 'inside';
-            if (lead && active === 'open') {
-              if (hover === index) {
-                target = { ...target, y: target.y - 10 * geometry.scale, r: target.r * 0.15, ry: 0, s: target.s * 1.07 };
-                lift = 1.1;
-                magnet = true;
-              } else {
-                const distance = target.x - lead.x;
-                target = {
-                  ...target,
-                  x:
-                    target.x +
-                    Math.sign(distance) * 14 * geometry.scale * Math.max(0, 1 - Math.abs(distance) / (geometry.w * 1.2))
-                };
-                lift = 0.2;
-              }
-            } else if (active === 'open') {
-              lift = 0.25;
-            }
-          }
-        }
-        busy = integrate(item.x, target.x, omega, damping, dt) || busy;
-        busy = integrate(item.y, target.y, omega, damping, dt) || busy;
-        if (item.layer === 'inside') {
-          const tiltRad = (item.r.value * Math.PI) / 180;
-          const reach =
-            ((geometry.docW * Math.abs(Math.sin(tiltRad)) + geometry.docH * Math.abs(Math.cos(tiltRad))) * item.s.value) / 2;
-          const floor = geometry.tabH + geometry.h - 2 * geometry.scale - reach;
-          if (item.y.value > floor) {
-            item.y.value = floor;
-            if (item.y.velocity > 0) item.y.velocity *= -0.25;
-          }
-        }
-        busy = integrate(item.z, target.z, itemOmega, zeta, dt) || busy;
-        busy = integrate(item.r, target.r, omega, damping, dt) || busy;
-        busy = integrate(item.ry, target.ry, itemOmega, zeta, dt) || busy;
-        busy = integrate(item.s, target.s, itemOmega, zeta, dt) || busy;
-        busy = integrate(item.hover, lift, itemOmega, zeta, dt) || busy;
-        busy = integrate(item.mx, magnet ? item.localX * 6 * geometry.scale : 0, soft, 0.85, dt) || busy;
-        busy = integrate(item.my, magnet ? item.localY * 6 * geometry.scale : 0, soft, 0.85, dt) || busy;
-      });
-
-      write();
-      if (busy || drag) state.raf = requestAnimationFrame(frame);
-      else state.last = 0;
-    };
-
-    const write = () => {
-      const s = settingsRef.current;
-      const { w, h, tabH, frontH, docW, docH, scale } = s.g;
-      const pivotX = w / 2;
-      const pivotY = tabH + h / 2;
-      const theta = state.front.value;
-      const angle = (theta * Math.PI) / 180;
-      const zoom = (1 + state.lift.value * 0.012) * state.squash.value;
-      const desk = chain(
-        move(pivotX, pivotY),
-        turnX(state.rx.value),
-        turnY(state.ry.value),
-        stretch(zoom, zoom),
-        move(-pivotX, -pivotY)
-      );
-
-      if (backRef.current) {
-        backRef.current.style.transform = toCss(desk, s.depth);
-      }
-
-      const frontMatrix = chain(desk, move(0, tabH + h, 2 * scale), turnX(theta), move(0, -frontH));
-      const facing = Math.sin(angle) * 0.5 + Math.cos(angle) * 0.86;
-      const light = facing / 0.86;
-      const glint = clamp((light - 1) * 0.9, 0, 0.18);
-      const dim = clamp((1 - light) * 0.22, 0, 0.5);
-
-      const front = frontRef.current;
-      if (front) {
-        front.style.transform = toCss(frontMatrix, s.depth);
-        // CRITICAL: Front flap ALWAYS stays at zIndex 12 (behind liquid glass zIndex 20)
-        front.style.zIndex = '12';
-        front.style.setProperty('--folder-glint', glint.toFixed(3));
-        front.style.setProperty('--folder-dim', dim.toFixed(3));
-      }
-
-      if (groundRef.current) {
-        groundRef.current.style.transform = toCss(multiply(desk, move(0, tabH + h)), s.depth);
-        groundRef.current.style.opacity = (0.7 + state.lift.value * 0.25).toFixed(3);
-      }
-
-      const outs = state.items
-        .map((item, index) => [item, index])
-        .filter(([item]) => item.layer === 'out')
-        .sort((a, b) => a[0].outOrder - b[0].outOrder)
-        .map(([, index]) => index);
-
-      state.items.forEach((item, index) => {
-        const node = itemRefs.current[index];
-        if (!node) return;
-        const z = 3 * scale + item.z.value + item.hover.value * 24 * scale;
-        const matrix = chain(
-          desk,
-          move(item.x.value + item.mx.value, item.y.value + item.my.value, z),
-          turnY(item.ry.value),
-          turnZ(item.r.value),
-          stretch(item.s.value, item.s.value),
-          move(-docW / 2, -docH / 2)
-        );
-        // CRITICAL LAYERING:
-        // Closed inside pocket -> 10 (behind front flap 12 & behind liquid glass 20)
-        // Open fanned out -> 35..40 (in front of liquid glass 20!)
-        let layer = 10;
-        if (item.layer === 'open') layer = LAYERS.open + (state.hoveredItem === index ? 10 : s.count - item.rank);
-        if (item.layer === 'out') layer = LAYERS.out + outs.indexOf(index);
-        if (item.layer === 'drag') layer = LAYERS.drag;
-        if (item.layer === 'focus') layer = LAYERS.focus;
-
-        node.style.transform = toCss(matrix, s.depth);
-        node.style.zIndex = String(layer);
-        node.style.setProperty('--folder-lift', clamp(item.hover.value, 0, 2.4).toFixed(3));
-      });
-    };
-
-    const wake = () => {
-      if (!state.raf) state.raf = requestAnimationFrame(frame);
-    };
-
-    const updateReceiving = () => {
-      const drag = state.drag;
-      const item = drag ? state.items[drag.index] : null;
-      state.receiving = Boolean(
-        drag?.active && item && (item.place === 'out' || item.elevated) && overFolder(state.deskX, state.deskY)
-      );
-    };
-
-    const startDrag = drag => {
-      const item = state.items[drag.index];
-      if (!item) return;
-      drag.active = true;
-      drag.grabX = item.x.value - drag.downX;
-      drag.grabY = item.y.value - drag.downY;
-      drag.scale = item.place === 'out' ? item.outS : item.s.value;
-      state.suppressClick = true;
-      if (state.focus === drag.index) {
-        state.focus = -1;
-        setFocusedIndex(-1);
-      }
-      item.elevated = true;
-      root.dataset.dragging = '';
-    };
-
-    const drop = (drag, cancelled) => {
-      const s = settingsRef.current;
-      const item = state.items[drag.index];
-      state.receiving = false;
-      delete root.dataset.dragging;
-      if (!item) return;
-      const time = performance.now() / 1000;
-      const [vx, vy] = cancelled ? [0, 0] : velocityOf(drag.samples);
-      if (overFolder(state.deskX, state.deskY)) {
-        item.place = 'inside';
-        if (!reduce) {
-          item.insertUntil = time + 0.22 / s.speed;
-          state.receiveUntil = item.insertUntil + 0.14 / s.speed;
-        }
-        item.elevated = false;
-        syncOutside();
-        s.onItemDrop?.(s.entries[drag.index], drag.index, true);
-        return;
-      }
-      const x = state.deskX + drag.grabX + clamp(vx, -2400, 2400) * 0.08;
-      const y = state.deskY + drag.grabY + clamp(vy, -2400, 2400) * 0.08;
-      item.place = 'out';
-      item.elevated = true;
-      item.outX = x;
-      item.outY = y;
-      item.outR = clamp(item.r.value * 0.5 + clamp(vx, -2400, 2400) * 0.003 + DROP_TURN[drag.index % 6] * 0.6, -12, 12);
-      item.outS = drag.scale;
-      state.dropCount += 1;
-      item.outOrder = state.dropCount;
-      syncOutside();
-      s.onItemDrop?.(s.entries[drag.index], drag.index, false);
-    };
-
-    const onMove = event => {
-      const drag = state.drag;
-      if (drag && event.pointerId === drag.id) {
-        const [x, y] = toDesk(event.clientX, event.clientY);
-        state.deskX = x;
-        state.deskY = y;
-        const now = performance.now();
-        drag.samples.push([now, x, y]);
-        while (drag.samples.length > 2 && now - drag.samples[0][0] > 100) drag.samples.shift();
-        if (!drag.active) {
-          const threshold = event.pointerType === 'touch' ? 8 : 4;
-          if (Math.hypot(event.clientX - drag.clientX, event.clientY - drag.clientY) > threshold) startDrag(drag);
-        }
-        if (drag.active) updateReceiving();
-        wake();
-      }
-      if (event.pointerType === 'touch') return;
-      const box = root.getBoundingClientRect();
-      state.pointerX = clamp(((event.clientX - box.left) / box.width) * 2 - 1, -1.5, 1.5);
-      state.pointerY = clamp(((event.clientY - box.top) / box.height) * 2 - 1, -1.5, 1.5);
-      const target = event.target.closest?.('[data-folder-item]');
-      const index = target && root.contains(target) ? Number(target.getAttribute('data-folder-item')) : -1;
-      state.hoveredItem = index;
-      if (target && index >= 0 && !state.drag?.active) {
-        const rect = target.getBoundingClientRect();
-        const item = state.items[index];
-        if (item) {
-          item.localX = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
-          item.localY = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
-        }
-      }
-      if (!state.hovered) {
-        state.hovered = true;
-        if (settingsRef.current.openOn === 'hover') setOpenRef.current(true);
-      }
-      wake();
-    };
-
-    const onLeave = event => {
-      if (event.pointerType === 'touch' || state.drag?.active) return;
-      state.hovered = false;
-      state.pressed = false;
-      state.hoveredItem = -1;
-      if (settingsRef.current.openOn === 'hover') setOpenRef.current(false);
-      wake();
-    };
-
-    const onDown = event => {
-      if (event.button > 0) return;
-      state.suppressClick = false;
-      const target = event.target.closest?.('[data-folder-item]');
-      if (target && root.contains(target) && settingsRef.current.draggable) {
-        const [x, y] = toDesk(event.clientX, event.clientY);
-        state.deskX = x;
-        state.deskY = y;
-        state.drag = {
-          index: Number(target.getAttribute('data-folder-item')),
-          id: event.pointerId,
-          clientX: event.clientX,
-          clientY: event.clientY,
-          downX: x,
-          downY: y,
-          grabX: 0,
-          grabY: 0,
-          scale: 1,
-          active: false,
-          samples: [[performance.now(), x, y]]
-        };
-        try {
-          target.setPointerCapture(event.pointerId);
-        } catch {
-          state.drag.id = event.pointerId;
-        }
-      } else {
-        state.pressed = true;
-      }
-      wake();
-    };
-
-    const onUp = event => {
-      state.pressed = false;
-      const drag = state.drag;
-      if (drag && event.pointerId === drag.id) {
-        state.drag = null;
-        if (drag.active) drop(drag, event.type === 'pointercancel');
-      }
-      wake();
-    };
-
-    const onDocumentDown = event => {
-      if (root.contains(event.target)) return;
-      const s = settingsRef.current;
-      if (state.focus >= 0) {
-        state.focus = -1;
-        setFocusedIndex(-1);
-        wake();
-      }
-      if (s.open && s.closeOnOutsideClick) setOpenRef.current(false);
-    };
-
-    const onKey = event => {
-      if (event.key !== 'Escape') return;
-      if (state.focus >= 0) {
-        state.focus = -1;
-        setFocusedIndex(-1);
-        wake();
-        return;
-      }
-      const s = settingsRef.current;
-      if (s.open && s.closeOnOutsideClick) setOpenRef.current(false);
-    };
-
-    root.addEventListener('pointermove', onMove);
-    root.addEventListener('pointerleave', onLeave);
-    root.addEventListener('pointerdown', onDown);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-    document.addEventListener('pointerdown', onDocumentDown);
-    document.addEventListener('keydown', onKey);
-
-    engineRef.current = {
-      wake,
-      consumeClick: () => {
-        if (!state.suppressClick) return false;
-        state.suppressClick = false;
-        return true;
-      },
-      interactive: index => settingsRef.current.open || state.items[index]?.place === 'out' || state.focus === index,
-      select: index => {
-        const s = settingsRef.current;
-        if (s.zoomOnClick) {
-          const next = state.focus === index ? -1 : index;
-          state.focus = next;
-          setFocusedIndex(next);
-        }
-        s.onItemClick?.(s.entries[index], index);
-        wake();
-      },
-      blur: () => {
-        if (state.focus < 0) return false;
-        state.focus = -1;
-        setFocusedIndex(-1);
-        wake();
-        return true;
-      }
-    };
-    wake();
-
-    return () => {
-      cancelAnimationFrame(state.raf);
-      root.removeEventListener('pointermove', onMove);
-      root.removeEventListener('pointerleave', onLeave);
-      root.removeEventListener('pointerdown', onDown);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
-      document.removeEventListener('pointerdown', onDocumentDown);
-      document.removeEventListener('keydown', onKey);
-      engineRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    engineRef.current?.wake();
-  });
-
-  const toggle = () => {
-    if (engineRef.current?.blur()) return;
-    if (openOn === 'hover') return;
-    studioAudio.playClick();
-    setOpen(!isOpen);
-  };
-
-  const onItemActivate = (event, index) => {
-    const engine = engineRef.current;
-    if (!engine) return;
-    if (engine.consumeClick()) {
-      event.stopPropagation();
+  const render = progress => {
+    if (progress >= 1) {
+      target.style.filter = '';
+      target.style.visibility = 'visible';
       return;
     }
-    if (!engine.interactive(index)) return;
-    event.stopPropagation();
-    engine.select(index);
+    const front = progress * (1 + 2 * cfg.edge) - cfg.edge;
+    curve.setAttribute(
+      'tableValues',
+      FADE_LEVELS.map(lvl => (floor + (1 - floor) * (1 - smoothstep(front - cfg.edge, front + cfg.edge, lvl))).toFixed(3)).join(' ')
+    );
+    target.style.filter = blurFrom > 0 ? `${url} blur(${(blurFrom * (1 - progress)).toFixed(2)}px)` : url;
+    target.style.visibility = progress <= 0 && floor <= 0 ? 'hidden' : 'visible';
   };
 
-  const vars = {
-    ...(THEMES[theme] ?? THEMES.light),
-    '--folder-rgb': rgb.join(', '),
-    '--folder-base': rgbString(rgb),
-    '--folder-front-top': rgbString(mixRgb(rgb, [255, 255, 255], 0.14)),
-    '--folder-front-bottom': rgbString(mixRgb(rgb, [0, 0, 0], 0.06)),
-    '--folder-inside-top': insideTop,
-    '--folder-inside-bottom': insideBottom,
-    '--folder-tab-ink': luma(backTone) > 0.6 ? 'rgba(0, 0, 0, 0.72)' : 'rgba(255, 255, 255, 0.92)',
-    '--folder-paper': rgbString(paper),
-    '--folder-w': `${g.w}px`,
-    '--folder-h': `${g.h}px`,
-    '--folder-tab-h': `${g.tabH}px`,
-    '--folder-front-y': `${g.frontTop}px`,
-    '--folder-front-h': `${g.frontH}px`,
-    '--folder-r': `${g.r}px`,
-    '--folder-front-radius': `${g.r}px`,
-    '--folder-doc-w': `${g.docW}px`,
-    '--folder-doc-h': `${g.docH}px`,
-    '--folder-scale': scale,
-    width: 'var(--folder-w)',
-    height: 'calc(var(--folder-tab-h) + var(--folder-h))',
-    ...style
+  render(0);
+  return {
+    render,
+    remove: () => {
+      svg.remove();
+      target.style.filter = '';
+      target.style.visibility = 'visible';
+    }
   };
+}
 
-  const shape = backPath(g);
+const FadeContent = ({
+  children,
+  effect = 'fade',
+  blur = false,
+  duration = 0.85,
+  ease = 'power2.out',
+  delay = 0,
+  initialOpacity = 0,
+  stagger = 0,
+  trigger = 'mount',
+  className = '',
+  style
+}) => {
+  const ref = useRef(null);
+
+  useIsomorphicLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const targets = stagger > 0 && el.children.length ? Array.from(el.children) : [el];
+
+    if (reduce) {
+      targets.forEach(t => {
+        t.style.opacity = '1';
+        t.style.filter = '';
+        t.style.transform = '';
+        t.style.visibility = 'visible';
+      });
+      return undefined;
+    }
+
+    const durMs = (duration > 10 ? duration : duration * 1000) || 800;
+    const delayMs = (delay > 10 ? delay : delay * 1000) || 0;
+    const staggerMs = (stagger > 10 ? stagger : stagger * 1000) || 0;
+    const blurPx = blur === true ? 10 : Math.max(0, Number(blur) || 0);
+    const easeFn = FADE_EASINGS[ease] || FADE_EASINGS['power2.out'];
+    const isNoisy = NOISE_EFFECTS.includes(effect);
+    const masks = isNoisy ? targets.map(t => createNoiseMask(t, effect, initialOpacity, blurPx)) : [];
+
+    const applyLook = (t, p) => {
+      if (p >= 1) {
+        t.style.opacity = '1';
+        t.style.filter = '';
+        t.style.transform = '';
+        t.style.visibility = 'visible';
+        return;
+      }
+      const op = initialOpacity + (1 - initialOpacity) * Math.min(1, p * 1.4);
+      t.style.opacity = op.toFixed(3);
+      t.style.visibility = op <= 0 ? 'hidden' : 'visible';
+      if (effect === 'focus') {
+        t.style.filter = `blur(${((10 + blurPx) * (1 - p)).toFixed(2)}px)`;
+        t.style.transform = `scale(${(0.97 + 0.03 * p).toFixed(4)})`;
+      } else {
+        t.style.filter = blurPx > 0 ? `blur(${(blurPx * (1 - p)).toFixed(2)}px)` : '';
+        t.style.transform = `translateY(${((1 - p) * 10).toFixed(2)}px)`;
+      }
+    };
+
+    if (!isNoisy) targets.forEach(t => applyLook(t, 0));
+
+    let rafId = 0;
+    let played = false;
+    const play = () => {
+      if (played) return;
+      played = true;
+      const start = performance.now() + delayMs;
+      const tick = now => {
+        let done = true;
+        targets.forEach((t, idx) => {
+          const p = clamp01((now - (start + idx * staggerMs)) / Math.max(16, durMs));
+          if (p < 1) done = false;
+          const ep = easeFn(p);
+          if (isNoisy) {
+            masks[idx].render(ep);
+            if (p >= 1) masks[idx].remove();
+          } else {
+            applyLook(t, ep);
+          }
+        });
+        if (!done) rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    };
+
+    let io = null;
+    if (trigger === 'mount' || typeof IntersectionObserver === 'undefined') {
+      play();
+    } else {
+      io = new IntersectionObserver(
+        entries => {
+          if (entries.some(e => e.isIntersecting)) {
+            io?.disconnect();
+            play();
+          }
+        },
+        { threshold: 0.1 }
+      );
+      io.observe(el);
+    }
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      io?.disconnect();
+      masks.forEach(m => m.remove());
+    };
+  }, [effect, blur, duration, ease, delay, initialOpacity, stagger, trigger]);
 
   return (
-    <div
-      ref={rootRef}
-      className={`group/folder relative inline-block align-middle select-none [-webkit-tap-highlight-color:transparent] [&[data-dragging]]:cursor-grabbing [&[data-dragging]_*]:cursor-grabbing! ${className}`.trim()}
-      data-open={isOpen ? '' : undefined}
-      style={vars}
-    >
-      {/* NO isolate, NO z-index, NO perspective on stage — children participate directly in parent stacking context! */}
-      <div
-        className="absolute inset-0 cursor-pointer outline-none"
-        role="button"
-        tabIndex={0}
-        aria-expanded={isOpen}
-        aria-label="Project Highlights folder"
-        onClick={toggle}
-        onKeyDown={event => {
-          if (event.target !== event.currentTarget) return;
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            toggle();
-          }
-        }}
-      >
-        {/* Ground shadow: zIndex 8 */}
-        <span
-          ref={groundRef}
-          className={`${LAYER} pointer-events-none`}
-          style={{
-            zIndex: 8,
-            width: 'var(--folder-w)',
-            height: 'calc(var(--folder-h) * 0.14)',
-            marginTop: 'calc(var(--folder-h) * -0.07)',
-            borderRadius: '50%',
-            background: 'var(--folder-ground)',
-            filter: 'blur(calc(var(--folder-h) * 0.05))'
-          }}
-          aria-hidden="true"
-        />
-
-        {/* Back plate: zIndex 8 */}
-        <div
-          ref={backRef}
-          className={LAYER}
-          style={{ zIndex: 8, width: 'var(--folder-w)', height: 'calc(var(--folder-tab-h) + var(--folder-h))' }}
-          aria-hidden="true"
-        >
-          <div className="absolute inset-0" style={{ clipPath: `path('${shape}')`, background: INSIDE_FILL }} />
-        </div>
-
-        {/* 4 Project Document Cards: zIndex 10 when closed, zIndex 35+ when open (ABOVE liquid glass z-20!) */}
-        {entries.map((item, index) => {
-          const interactive = isOpen || outside.includes(index);
-          return (
-            <div
-              key={index}
-              ref={node => {
-                itemRefs.current[index] = node;
-              }}
-              className={`${LAYER} overflow-hidden outline-none`}
-              style={{
-                zIndex: 10,
-                width: 'var(--folder-doc-w)',
-                height: 'var(--folder-doc-h)',
-                borderRadius: 'calc(8px * var(--folder-scale))',
-                background: 'var(--folder-paper)',
-                boxShadow: PAPER_SHADOW,
-                cursor: draggable ? 'grab' : isOpen ? 'pointer' : undefined,
-                touchAction: draggable ? 'none' : undefined
-              }}
-              data-folder-item={index}
-              role={interactive ? 'button' : undefined}
-              tabIndex={interactive ? 0 : -1}
-              onClick={event => onItemActivate(event, index)}
-              onKeyDown={event => {
-                if (!interactive || (event.key !== 'Enter' && event.key !== ' ')) return;
-                event.preventDefault();
-                event.stopPropagation();
-                engineRef.current?.select(index);
-              }}
-            >
-              <ProjectDocCard item={item} isFocused={focusedIndex === index} />
-            </div>
-          );
-        })}
-
-        {/* Front flap: ALWAYS zIndex 12 (stays behind liquid-glass zIndex 20!) */}
-        <div
-          ref={frontRef}
-          className={LAYER}
-          style={{ zIndex: 12, width: 'var(--folder-w)', height: 'var(--folder-front-h)' }}
-          aria-hidden="true"
-        >
-          <div
-            className={FACE}
-            style={{
-              background:
-                'linear-gradient(160deg, var(--folder-front-top) 0%, var(--folder-base) 48%, var(--folder-front-bottom) 100%)',
-              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.08)',
-              borderRadius: 'var(--folder-front-radius)'
-            }}
-          >
-            {frontContent && <div className="pointer-events-none relative z-[2] h-full w-full">{frontContent}</div>}
-            <span
-              className="pointer-events-none absolute inset-0 rounded-[inherit]"
-              style={{ background: FACE_LIGHT }}
-            />
-          </div>
-        </div>
-      </div>
+    <div ref={ref} className={className} style={style}>
+      {children}
     </div>
   );
 };
 
 /* ============================================================================
-   2. PROCEDURAL WEB AUDIO ENGINE
+   2. ZERO-DEPENDENCY <ScrambledText /> (React Bits API — Decode + Hover + Burst)
+   ============================================================================ */
+
+const ScrambledText = ({
+  children,
+  radius = 85,
+  duration = 0.95,
+  speed = 0.5,
+  scrambleChars = '.:',
+  clickBurst = true,
+  intro = true,
+  className = '',
+  style = {}
+}) => {
+  const text = typeof children === 'string' ? children : String(children ?? '');
+  const rootRef = useRef(null);
+  const spanRefs = useRef([]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const chars = Array.from(text);
+    const pool = scrambleChars.length ? scrambleChars : '.:';
+    const state = chars.map(ch => ({
+      orig: ch,
+      until: 0,
+      lastSwap: 0
+    }));
+
+    const now0 = performance.now();
+    if (intro && !reduce) {
+      const durMs = duration * 1000;
+      state.forEach((item, i) => {
+        if (item.orig === ' ' || item.orig === '\n') return;
+        const frac = i / Math.max(1, chars.length);
+        item.until = now0 + 90 + durMs * (0.72 * frac + 0.28 * Math.random());
+      });
+    }
+
+    let rafId = 0;
+    const swapInterval = Math.max(24, Math.round(70 / Math.max(0.2, speed)));
+
+    const tick = now => {
+      rafId = 0;
+      let active = false;
+      for (let i = 0; i < state.length; i++) {
+        const item = state[i];
+        const node = spanRefs.current[i];
+        if (!node || item.orig === ' ' || item.orig === '\n') continue;
+        if (now < item.until) {
+          active = true;
+          if (now - item.lastSwap >= swapInterval) {
+            item.lastSwap = now;
+            node.textContent = pool[Math.floor(Math.random() * pool.length)];
+          }
+        } else if (node.textContent !== item.orig) {
+          node.textContent = item.orig;
+        }
+      }
+      if (active) rafId = requestAnimationFrame(tick);
+    };
+
+    const wake = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
+    const scrambleAt = (clientX, clientY, reach, durScale) => {
+      if (reduce) return;
+      const now = performance.now();
+      for (let i = 0; i < state.length; i++) {
+        const item = state[i];
+        const node = spanRefs.current[i];
+        if (!node || item.orig === ' ' || item.orig === '\n') continue;
+        const rect = node.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dist = Math.hypot(clientX - cx, clientY - cy);
+        if (dist < reach) {
+          const end = now + duration * 1000 * durScale * (1 - dist / reach);
+          if (end > item.until) item.until = end;
+        }
+      }
+      wake();
+    };
+
+    const onMove = e => {
+      if (e.pointerType === 'touch') return;
+      scrambleAt(e.clientX, e.clientY, radius, 0.35);
+    };
+    const onDown = e => {
+      if (!clickBurst) return;
+      scrambleAt(e.clientX, e.clientY, radius * 1.9, 0.55);
+    };
+
+    root.addEventListener('pointermove', onMove);
+    root.addEventListener('pointerdown', onDown);
+    if (intro && !reduce) wake();
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      root.removeEventListener('pointermove', onMove);
+      root.removeEventListener('pointerdown', onDown);
+    };
+  }, [text, radius, duration, speed, scrambleChars, clickBurst, intro]);
+
+  return (
+    <span ref={rootRef} className={className} style={style}>
+      {Array.from(text).map((ch, i) => (
+        <span
+          key={i}
+          ref={el => {
+            spanRefs.current[i] = el;
+          }}
+        >
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
+};
+
+/* ============================================================================
+   3. PROCEDURAL WEB AUDIO ENGINE (STUDIO SFX + 5-TRACK MOOD MUSIC PLAYER)
    ============================================================================ */
 
 class StudioAudioEngine {
   constructor() {
     this.ctx = null;
     this.enabled = true;
+    this.musicTimer = null;
+    this.musicStep = 0;
+    this.audioEl = null;
+    this.currentTrack = null;
+    this.isPlayingMusic = false;
   }
-  ensure() {
-    if (!this.enabled || typeof window === 'undefined') return null;
+  ensure(force = false) {
+    if ((!this.enabled && !force) || typeof window === 'undefined') return null;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) this.ctx = new AudioCtx();
@@ -1150,7 +542,7 @@ class StudioAudioEngine {
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(620, t);
     osc.frequency.exponentialRampToValueAtTime(220, t + 0.04);
-    g.gain.setValueAtTime(0.05, t);
+    g.gain.setValueAtTime(0.045, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
     osc.connect(g).connect(ctx.destination);
     osc.start(t);
@@ -1165,7 +557,7 @@ class StudioAudioEngine {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(140 + Math.random() * 25, t);
     osc.frequency.exponentialRampToValueAtTime(60, t + 0.035);
-    g.gain.setValueAtTime(0.022, t);
+    g.gain.setValueAtTime(0.02, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
     osc.connect(g).connect(ctx.destination);
     osc.start(t);
@@ -1243,74 +635,429 @@ class StudioAudioEngine {
       osc.stop(t + i * 0.055 + 0.055);
     });
   }
-  playVinylChord() {
-    const ctx = this.ensure();
-    if (!ctx) return;
-    const t = ctx.currentTime;
-    [261.63, 329.63, 392.0, 493.88].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, t + i * 0.03);
-      g.gain.setValueAtTime(0.001, t + i * 0.03);
-      g.gain.linearRampToValueAtTime(0.025, t + i * 0.03 + 0.05);
-      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.03 + 0.55);
-      osc.connect(g).connect(ctx.destination);
-      osc.start(t + i * 0.03);
-      osc.stop(t + i * 0.03 + 0.58);
-    });
+  stopMusic() {
+    this.isPlayingMusic = false;
+    if (this.musicTimer) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+    if (this.audioEl) {
+      this.audioEl.pause();
+    }
+  }
+  startTrack(track) {
+    this.stopMusic();
+    this.currentTrack = track;
+    this.isPlayingMusic = true;
+    this.musicStep = 0;
+
+    if (track.audioSrc && typeof Audio !== 'undefined') {
+      if (!this.audioEl) this.audioEl = new Audio();
+      this.audioEl.src = track.audioSrc;
+      this.audioEl.loop = true;
+      this.audioEl.volume = 0.55;
+      this.audioEl.play().catch(() => {});
+      return;
+    }
+
+    const playChord = () => {
+      if (!this.isPlayingMusic) return;
+      const ctx = this.ensure(true);
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      const chord = track.chords[this.musicStep % track.chords.length];
+      this.musicStep += 1;
+
+      chord.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = idx === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, t + idx * 0.025);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1150, t);
+        gain.gain.setValueAtTime(0.0008, t + idx * 0.025);
+        gain.gain.linearRampToValueAtTime(idx === 0 ? 0.03 : 0.018, t + idx * 0.025 + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 2.05);
+        osc.connect(filter).connect(gain).connect(ctx.destination);
+        osc.start(t + idx * 0.025);
+        osc.stop(t + 2.15);
+      });
+    };
+
+    playChord();
+    const beatMs = Math.round((60 / (track.bpm || 76)) * 2000);
+    this.musicTimer = setInterval(playChord, beatMs);
   }
 }
 
 const studioAudio = new StudioAudioEngine();
 
 /* ============================================================================
-   3. PIXEL SKELETON LOADER (Stepped pixel-block bars + Bayer wave + cursor)
+   4. EXACT PROJECT HIGHLIGHTS CARD COMPONENT (FIGMA MATCH)
    ============================================================================ */
 
-const PixelSkeletonLoader = ({ isDark }) => {
-  const rows = [
-    [22, 14, 18, 26, 12],
-    [16, 28, 12, 20, 14],
-    [24, 16, 22, 18],
-    [18, 26, 14, 12]
+const ProjectLogoSVG = ({ id }) => {
+  if (id === 'mumbai-metro') {
+    return (
+      <div className="flex flex-col items-start">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+          <path d="M16 4v24" stroke="#22C55E" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M4 16h24" stroke="#3B82F6" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M7.5 7.5l17 17" stroke="#A855F7" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M24.5 7.5l-17 17" stroke="#F97316" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M11 6l10 20" stroke="#EF4444" strokeWidth="1.8" strokeLinecap="round" opacity="0.85" />
+          <circle cx="16" cy="16" r="2.2" fill="#FFFFFF" />
+        </svg>
+        <span className="text-[6.5px] font-bold tracking-[0.06em] text-[#3F3F46] mt-0.5 leading-none">MMRC</span>
+      </div>
+    );
+  }
+  if (id === 'dmc-sampark') {
+    return (
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+        <circle cx="11" cy="7.5" r="3.2" fill="#09090B" />
+        <circle cx="20.5" cy="7.5" r="3.2" fill="#09090B" />
+        <path d="M7.8 12.5h6.4v10.2c-3.5 0-6.4-2.8-6.4-6.4v-3.8Z" fill="#09090B" />
+        <path d="M17.3 12.5h6.4v14.2c-3.5 0-6.4-2.8-6.4-6.4v-7.8Z" fill="#09090B" />
+      </svg>
+    );
+  }
+  if (id === 'vista-erp') {
+    return (
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+        <rect x="6" y="6" width="9.5" height="9.5" rx="3.5" stroke="#0EA5E9" strokeWidth="2.1" />
+        <rect x="16.5" y="6" width="9.5" height="9.5" rx="3.5" stroke="#EAB308" strokeWidth="2.1" />
+        <rect x="6" y="16.5" width="9.5" height="9.5" rx="3.5" stroke="#3B82F6" strokeWidth="2.1" />
+        <rect x="16.5" y="16.5" width="9.5" height="9.5" rx="3.5" stroke="#EF4444" strokeWidth="2.1" />
+        <circle cx="16" cy="16" r="3.8" fill="#1E3A8A" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+      <polygon points="16,4 27,12 16,28 5,12" fill="#10B981" fillOpacity="0.16" stroke="#059669" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M5 12h22M11 12l5-8 5 8-5 16-5-16Z" stroke="#059669" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+  );
+};
+
+const ProjectHighlightCard = ({ project, onClick, compact = false, className = '' }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={`group text-left flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1 active:scale-[0.98] cursor-pointer select-none ${
+      compact ? 'w-[104px] h-[116px] p-1.5 rounded-[14px]' : 'w-[114px] sm:w-[122px] h-[126px] sm:h-[132px] p-2 rounded-[16px]'
+    } ${className}`}
+    style={{
+      backgroundColor: project.cardBg,
+      boxShadow: '0 4px 14px -4px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(0,0,0,0.04)'
+    }}
+  >
+    <div
+      className={`w-full bg-white flex items-center pl-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] ${
+        compact ? 'h-[54px] rounded-[10px]' : 'h-[60px] rounded-[11px]'
+      }`}
+    >
+      <ProjectLogoSVG id={project.id} />
+    </div>
+    <div
+      className={`font-semibold text-[#18181B] tracking-[-0.02em] leading-[1.2] whitespace-pre-line px-0.5 pb-0.5 ${
+        compact ? 'text-[10.5px]' : 'text-[11.5px]'
+      }`}
+    >
+      {project.title}
+    </div>
+  </button>
+);
+
+/* ============================================================================
+   5. BOUNDED PROJECT HIGHLIGHTS FOLDER (NEVER OVERLAPS FIXED HEADER)
+   ============================================================================ */
+
+const ProjectFolder = ({ color = '#F2BC1B', open, onOpenChange, onSelectProject, isDark }) => {
+  const rootRef = useRef(null);
+  const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = e => {
+      if (rootRef.current && !rootRef.current.contains(e.target)) {
+        onOpenChange(false);
+      }
+    };
+    const onKey = e => {
+      if (e.key === 'Escape') onOpenChange(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, onOpenChange]);
+
+  const toggle = () => {
+    studioAudio.playClick();
+    onOpenChange(!open);
+  };
+
+  // Strictly bounded arc positions so cards NEVER overlap the 64px fixed header
+  const openPos = [
+    { x: -168, y: -74, r: -9 },
+    { x: -64, y: -88, r: -3 },
+    { x: 42, y: -86, r: 3 },
+    { x: 146, y: -72, r: 9 }
+  ];
+
+  const restPos = [
+    { x: -18, y: 8, r: -4 },
+    { x: -6, y: 4, r: -1 },
+    { x: 8, y: 6, r: 2 },
+    { x: 18, y: 10, r: 5 }
   ];
 
   return (
-    <div className="py-1 select-none" aria-label="Composing answer">
-      <div className="space-y-3">
-        {rows.map((row, rIdx) => (
-          <div key={rIdx} className="flex flex-wrap items-center gap-[5px]">
-            {row.map((wPct, bIdx) => (
-              <span
-                key={bIdx}
-                className={`inline-block h-[13px] rounded-[2px] pixel-skel-block ${
-                  isDark ? 'bg-white/15' : 'bg-black/[0.09]'
-                }`}
-                style={{
-                  width: `${wPct}%`,
-                  animationDelay: `${(rIdx * 4 + bIdx) * 55}ms`
-                }}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
+    <div
+      ref={rootRef}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className="relative w-[156px] h-[126px] select-none"
+    >
+      {/* Back Plate (zIndex 8 — behind liquid glass z-20) */}
       <div
-        className={`mt-4 flex items-center gap-2 text-[11px] font-mono tracking-wide ${
-          isDark ? 'text-zinc-400' : 'text-[#71717A]'
-        }`}
+        onClick={toggle}
+        role="button"
+        tabIndex={0}
+        aria-expanded={open}
+        aria-label="Toggle Project Highlights folder"
+        onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+          }
+        }}
+        className="absolute inset-0 cursor-pointer"
+        style={{ zIndex: 8 }}
       >
-        <span className={`inline-block w-[7px] h-[11px] pixel-cursor ${isDark ? 'bg-zinc-200' : 'bg-[#18181B]'}`} />
-        <span>composing...</span>
+        <svg viewBox="0 0 156 126" className="w-full h-full drop-shadow-[0_6px_14px_rgba(0,0,0,0.12)]">
+          <path
+            d="M0 24 Q0 14 10 14 L14 14 C20 14 21 2 29 2 L68 2 C76 2 77 14 83 14 L146 14 Q156 14 156 24 L156 116 Q156 126 146 126 L10 126 Q0 126 0 116 Z"
+            fill={color}
+            style={{ filter: 'brightness(0.88)' }}
+          />
+        </svg>
+      </div>
+
+      {/* 4 Project Cards: zIndex 10 when closed (inside pocket), zIndex 32 when open (cleanly above liquid glass z-20, below header z-50!) */}
+      {PROJECTS.map((project, idx) => {
+        const target = open ? openPos[idx] : restPos[idx];
+        const hoverLift = !open && hovered ? -8 - idx * 2 : 0;
+        return (
+          <div
+            key={project.id}
+            className="absolute left-1/2 top-[16px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              zIndex: open ? 32 + idx : 10,
+              transform: `translate3d(calc(-50% + ${target.x}px), ${target.y + hoverLift}px, 0) rotate(${target.r}deg) scale(${open ? 1 : 0.72})`,
+              pointerEvents: open ? 'auto' : 'none'
+            }}
+          >
+            <ProjectHighlightCard
+              project={project}
+              compact
+              onClick={() => {
+                onOpenChange(false);
+                onSelectProject(project);
+              }}
+            />
+          </div>
+        );
+      })}
+
+      {/* Yellow Front Flap: ALWAYS zIndex 12 (stays behind liquid-glass z-20!) */}
+      <div
+        onClick={toggle}
+        className="absolute left-0 right-0 bottom-0 h-[92px] rounded-[13px] cursor-pointer transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] origin-bottom"
+        style={{
+          zIndex: 12,
+          background: `linear-gradient(160deg, ${color} 0%, ${color} 60%, rgba(0,0,0,0.08) 100%)`,
+          boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,0.4), inset 0 0 0 1px rgba(0,0,0,0.05)',
+          transform: open
+            ? 'perspective(700px) rotateX(-24deg)'
+            : hovered
+              ? 'perspective(700px) rotateX(-10deg)'
+              : 'perspective(700px) rotateX(0deg)'
+        }}
+      >
+        <div className="px-3.5 pt-3 text-left pointer-events-none">
+          <div className="text-[11px] font-semibold text-[#1F1907] tracking-[-0.015em] leading-tight">
+            Project Highlights
+          </div>
+          <div className="text-[9.5px] font-normal text-[#5A490B] leading-tight mt-0.5">
+            {open ? 'Click any card' : '4 Projects'}
+          </div>
+        </div>
       </div>
     </div>
   );
 };
 
 /* ============================================================================
-   4. 448×124 UINT32ARRAY PIXEL-ART STUDIO ENGINE
-      Supports both Desktop panoramic view & Mobile swipeable auto-follow camera!
+   6. VINYL RECORD PLAYER (DESKTOP FLOATING CARD + MOBILE BOTTOM SHEET)
+   ============================================================================ */
+
+const VinylRecordPlayer = ({
+  track,
+  isPlaying,
+  progress,
+  onTogglePlay,
+  onPrev,
+  onNext,
+  onClose,
+  isDark,
+  variant = 'desktop'
+}) => {
+  const isMobile = variant === 'mobile';
+  const bars = [0.35, 0.72, 0.48, 0.95, 0.62, 0.84, 0.42, 0.68, 0.36];
+
+  return (
+    <div
+      className={`overflow-hidden select-none transition-all duration-300 ${
+        isMobile
+          ? 'w-full rounded-t-[32px] rounded-b-[26px]'
+          : 'w-[248px] rounded-[30px]'
+      }`}
+      style={{
+        background: isDark ? 'rgba(24, 24, 28, 0.92)' : 'rgba(255, 255, 255, 0.92)',
+        backdropFilter: 'blur(24px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+        border: isDark ? '1px solid rgba(255,255,255,0.12)' : '1px solid rgba(0,0,0,0.08)',
+        boxShadow: isDark
+          ? '0 24px 48px -12px rgba(0,0,0,0.65)'
+          : '0 24px 48px -12px rgba(0,0,0,0.16), 0 0 0 1px rgba(255,255,255,0.8) inset'
+      }}
+    >
+      {/* Top Half: Cropped Spinning Black Vinyl + Album Art + Close Button */}
+      <div className={`relative w-full overflow-hidden ${isMobile ? 'h-[190px]' : 'h-[146px]'}`}>
+        <button
+          type="button"
+          onClick={onTogglePlay}
+          title={isPlaying ? 'Pause music' : 'Play music'}
+          aria-label={isPlaying ? 'Pause music' : 'Play music'}
+          className={`absolute left-1/2 -translate-x-1/2 rounded-full cursor-pointer transition-transform active:scale-[0.98] ${
+            isMobile ? '-top-[128px] w-[308px] h-[308px]' : '-top-[110px] w-[248px] h-[248px]'
+          } ${isPlaying ? 'vinyl-spin' : ''}`}
+          style={{
+            background:
+              'repeating-radial-gradient(circle at center, #09090B 0px, #09090B 3px, #1D1D22 3.8px, #09090B 5px)',
+            boxShadow: '0 10px 24px rgba(0,0,0,0.35)'
+          }}
+        >
+          {/* Specular vinyl sheen */}
+          <span
+            className="pointer-events-none absolute inset-0 rounded-full opacity-35"
+            style={{
+              background:
+                'conic-gradient(from 40deg, transparent 0deg, rgba(255,255,255,0.38) 28deg, transparent 65deg, transparent 210deg, rgba(255,255,255,0.28) 240deg, transparent 280deg)'
+            }}
+          />
+          {/* Centered circular album cover */}
+          <span
+            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center shadow-inner ${
+              isMobile ? 'w-[126px] h-[126px]' : 'w-[96px] h-[96px]'
+            }`}
+            style={{ background: track.coverStyle }}
+          >
+            <span className="w-[10px] h-[10px] rounded-full bg-white/90 shadow" />
+          </span>
+        </button>
+
+        {/* Top-Right Close Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close record player"
+          className="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-[#18181B]/75 hover:bg-[#18181B] text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm z-10"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Bottom Half: Equalizer + Artist/Title + Progress + Prev/Next */}
+      <div className={`relative ${isMobile ? 'px-5 pt-2 pb-5' : 'px-4 pt-1 pb-4'}`}>
+        {/* Animated Waveform Equalizer */}
+        <div className="flex items-center justify-center gap-[3px] h-5 mb-2">
+          {bars.map((h, i) => (
+            <span
+              key={i}
+              className={`w-[2.5px] rounded-full transition-all duration-300 ${
+                isDark ? 'bg-zinc-400' : 'bg-[#D4D4D8]'
+              } ${isPlaying ? 'eq-bar' : ''}`}
+              style={{
+                height: isPlaying ? `${Math.round(h * 18)}px` : '4px',
+                animationDelay: `${i * 90}ms`
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Artist & Title */}
+        <div className="text-center px-8">
+          <div className={`text-[11px] font-medium truncate ${isDark ? 'text-zinc-400' : 'text-[#8E8E93]'}`}>
+            {track.artist}
+          </div>
+          <div className="text-[14.5px] font-semibold tracking-[-0.02em] truncate mt-0.5">
+            {track.title}
+          </div>
+        </div>
+
+        {/* Thin Progress Bar */}
+        <div className="mt-3 mx-auto w-[68px] h-[3.5px] rounded-full bg-black/10 dark:bg-white/15 overflow-hidden">
+          <div
+            className={`h-full rounded-full transition-all duration-300 ${isDark ? 'bg-white' : 'bg-[#18181B]'}`}
+            style={{ width: `${Math.max(8, Math.min(100, progress * 100))}%` }}
+          />
+        </div>
+
+        {/* Bottom-Left Prev & Bottom-Right Next Buttons */}
+        <button
+          type="button"
+          onClick={onPrev}
+          aria-label="Previous track"
+          className={`absolute bottom-0 left-0 flex items-center justify-center rounded-tr-[20px] transition cursor-pointer ${
+            isMobile ? 'w-[54px] h-[54px]' : 'w-[46px] h-[46px]'
+          } ${isDark ? 'bg-white/5 hover:bg-white/10 text-zinc-200' : 'bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#18181B]'}`}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="11 17 6 12 11 7" />
+            <polyline points="18 17 13 12 18 7" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          onClick={onNext}
+          aria-label="Next track"
+          className={`absolute bottom-0 right-0 flex items-center justify-center rounded-tl-[20px] transition cursor-pointer ${
+            isMobile ? 'w-[54px] h-[54px]' : 'w-[46px] h-[46px]'
+          } ${isDark ? 'bg-white/5 hover:bg-white/10 text-zinc-200' : 'bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#18181B]'}`}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="13 17 18 12 13 7" />
+            <polyline points="6 17 11 12 6 7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================================
+   7. 448×124 UINT32ARRAY PIXEL-ART STUDIO ENGINE (DESKTOP + MOBILE SWIPE)
    ============================================================================ */
 
 const PW = 448;
@@ -1440,11 +1187,9 @@ const PixelStudio = ({
     steam: [],
     night: nightMode,
     darkBg: isDarkSurface,
-    // Mobile smooth swipe + auto-follow camera
     camX: 222,
     camVel: 0,
     followMode: true,
-    camFocusX: 222,
     dragging: false,
     dragStartX: 0,
     dragStartCam: 222,
@@ -1474,7 +1219,6 @@ const PixelStudio = ({
     if (zone === 'cat') {
       s.catState = 'meow';
       s.catTimer = 3.2;
-      s.camFocusX = 226;
       studioAudio.playMeow();
       setActiveZone('cat');
       setStatusText('Petting the tabby cat');
@@ -1483,7 +1227,6 @@ const PixelStudio = ({
     if (zone === 'dog') {
       s.dogState = 'stretch';
       s.dogTimer = 3.4;
-      s.camFocusX = 368;
       studioAudio.playBark();
       setActiveZone('dog');
       setStatusText('Waking up the beagle');
@@ -1692,12 +1435,7 @@ const PixelStudio = ({
         for (let px = 1; px < cw - 1; px++) {
           const v = grid[py * cw + px];
           if (v !== 0) continue;
-          if (
-            grid[py * cw + px - 1] ||
-            grid[py * cw + px + 1] ||
-            grid[(py - 1) * cw + px] ||
-            grid[(py + 1) * cw + px]
-          ) {
+          if (grid[py * cw + px - 1] || grid[py * cw + px + 1] || grid[(py - 1) * cw + px] || grid[(py + 1) * cw + px]) {
             setPx(ox + px, oy + py, PAL.OUTLINE);
           }
         }
@@ -1753,7 +1491,6 @@ const PixelStudio = ({
       const t = now / 1000;
       const s = stateRef.current;
 
-      // Update character movement
       const dx = s.targetX - s.charX;
       if (Math.abs(dx) > 1.2) {
         const dir = Math.sign(dx);
@@ -1791,9 +1528,7 @@ const PixelStudio = ({
 
       if (s.action === 'brew') {
         s.actionTimer -= dt;
-        if (Math.random() < 0.22) {
-          s.steam.push({ x: 73 + Math.random() * 4, y: 80, life: 1 });
-        }
+        if (Math.random() < 0.22) s.steam.push({ x: 73 + Math.random() * 4, y: 80, life: 1 });
         if (s.actionTimer <= 0) {
           s.action = 'sip';
           setStatusText('Sipping fresh coffee');
@@ -1814,7 +1549,6 @@ const PixelStudio = ({
       if (s.monitorFlash > 0) s.monitorFlash = Math.max(0, s.monitorFlash - dt);
       if (s.tvFlash > 0) s.tvFlash = Math.max(0, s.tvFlash - dt);
 
-      // Update mobile smooth camera (swipe momentum + auto-follow character)
       if (mobileMode && viewportRef.current && trackRef.current) {
         const vw = viewportRef.current.clientWidth || 360;
         const trackW = trackRef.current.offsetWidth || 1040;
@@ -1825,8 +1559,7 @@ const PixelStudio = ({
         if (!s.dragging) {
           if (s.followMode) {
             const targetCam = s.catTimer > 0 ? 226 : s.dogTimer > 0 ? 368 : s.charX;
-            const clampedTarget = clamp(targetCam, minCam, maxCam);
-            s.camX += (clampedTarget - s.camX) * Math.min(1, dt * 6.5);
+            s.camX += (clamp(targetCam, minCam, maxCam) - s.camX) * Math.min(1, dt * 6.5);
           } else {
             s.camX += s.camVel * dt;
             s.camVel *= Math.pow(0.06, dt);
@@ -1840,13 +1573,11 @@ const PixelStudio = ({
             }
           }
         }
-        const tx = vw / 2 - s.camX * pxPerUnit;
-        trackRef.current.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0)`;
+        trackRef.current.style.transform = `translate3d(${(vw / 2 - s.camX * pxPerUnit).toFixed(2)}px, 0, 0)`;
       }
 
       buf.fill(0);
-      const shCol = s.darkBg ? PAL.SHADOW_NIGHT : PAL.SHADOW;
-      fillRect(14, FLOOR_Y, 420, 2, shCol);
+      fillRect(14, FLOOR_Y, 420, 2, s.darkBg ? PAL.SHADOW_NIGHT : PAL.SHADOW);
 
       // ZONE 1: KITCHEN
       drawPlant(18, FLOOR_Y, false);
@@ -1914,8 +1645,7 @@ const PixelStudio = ({
         fillRect(214, 62, 32, 18, PAL.NAVY_SH);
         const scroll = Math.floor(t * 3) % 4;
         for (let r = 0; r < 5; r++) {
-          const lw = 8 + ((r * 7 + scroll * 5) % 18);
-          fillRect(217, 64 + r * 3, lw, 1, r % 2 === 0 ? PAL.CYAN : PAL.YELLOW);
+          fillRect(217, 64 + r * 3, 8 + ((r * 7 + scroll * 5) % 18), 1, r % 2 === 0 ? PAL.CYAN : PAL.YELLOW);
         }
       } else {
         fillRect(214, 62, 32, 18, PAL.SCREEN_OFF);
@@ -1924,10 +1654,13 @@ const PixelStudio = ({
       }
 
       const nowDate = new Date();
-      const hh = String(nowDate.getHours()).padStart(2, '0');
-      const mm = String(nowDate.getMinutes()).padStart(2, '0');
       pxRoundBox(252, 76, 21, 10, PAL.DARK, PAL.DARK_HI, PAL.DARK_SH);
-      drawPixelText(`${hh}:${mm}`, 254, 79, PAL.CYAN);
+      drawPixelText(
+        `${String(nowDate.getHours()).padStart(2, '0')}:${String(nowDate.getMinutes()).padStart(2, '0')}`,
+        254,
+        79,
+        PAL.CYAN
+      );
 
       fillRect(224, 106, 2, 8, PAL.DARK);
       fillRect(218, 112, 14, 2, PAL.DARK);
@@ -1953,14 +1686,13 @@ const PixelStudio = ({
 
       pxRoundBox(338, 42, 46, 30, PAL.OUTLINE, null, null);
       for (let wy = 44; wy < 70; wy++) {
-        const col = s.night
-          ? wy < 56
-            ? PAL.NIGHT_TOP
-            : PAL.NIGHT_BOT
-          : wy < 56
-            ? PAL.SKY_TOP
-            : PAL.SKY_BOT;
-        fillRect(340, wy, 42, 1, col);
+        fillRect(
+          340,
+          wy,
+          42,
+          1,
+          s.night ? (wy < 56 ? PAL.NIGHT_TOP : PAL.NIGHT_BOT) : wy < 56 ? PAL.SKY_TOP : PAL.SKY_BOT
+        );
       }
       if (s.night) {
         setPx(346, 48, PAL.WHITE);
@@ -1989,9 +1721,7 @@ const PixelStudio = ({
       } else if (tvActive) {
         fillRect(394, 70, 20, 16, PAL.SKY_TOP);
         fillRect(394, 82, 20, 4, PAL.GRASS);
-        const jx = 398 + Math.floor((t * 14) % 12);
-        const jy = 78 - Math.round(Math.abs(Math.sin(t * 7)) * 5);
-        fillRect(jx, jy, 3, 4, PAL.RED);
+        fillRect(398 + Math.floor((t * 14) % 12), 78 - Math.round(Math.abs(Math.sin(t * 7)) * 5), 3, 4, PAL.RED);
         fillRect(408, 74, 3, 3, PAL.YELLOW);
         drawBubble(346, 63, 'GG!');
       } else {
@@ -2006,9 +1736,7 @@ const PixelStudio = ({
       drawPlant(420, FLOOR_Y, true);
 
       drawCharacter(s.charX, FLOOR_Y, s.action, s.facing, t);
-      if (s.action === 'work') {
-        pxRoundBox(215, 91, 6, 9, PAL.DARK, PAL.DARK_HI, PAL.DARK_SH);
-      }
+      if (s.action === 'work') pxRoundBox(215, 91, 6, 9, PAL.DARK, PAL.DARK_HI, PAL.DARK_SH);
       drawDog(360, 111, s.dogState, t);
 
       const glowMult = s.night ? 1.45 : 0.65;
@@ -2065,7 +1793,6 @@ const PixelStudio = ({
     }
   };
 
-  // Mobile swipe handlers
   const onPointerDownMobile = e => {
     if (!mobileMode || !trackRef.current) return;
     const s = stateRef.current;
@@ -2193,14 +1920,13 @@ const PixelStudio = ({
   if (mobileMode) {
     return (
       <div className="w-full select-none flex flex-col items-center">
-        {/* Swipeable horizontal viewport */}
         <div
           ref={viewportRef}
           onPointerDown={onPointerDownMobile}
           onPointerMove={onPointerMoveMobile}
           onPointerUp={onPointerUpMobile}
           onPointerCancel={onPointerUpMobile}
-          className="relative w-full overflow-hidden touch-pan-y cursor-grab active:cursor-grabbing py-2"
+          className="relative w-full overflow-hidden touch-pan-y cursor-grab active:cursor-grabbing py-1"
         >
           <div ref={trackRef} className="w-[1040px] will-change-transform">
             <canvas
@@ -2214,8 +1940,6 @@ const PixelStudio = ({
             />
           </div>
         </div>
-
-        {/* Centered Mobile Room Switcher Pill */}
         <div className="mt-1">{renderZonePill()}</div>
       </div>
     );
@@ -2223,7 +1947,6 @@ const PixelStudio = ({
 
   return (
     <footer className="w-full select-none relative z-10">
-      {/* Desktop Panoramic Canvas */}
       <div className="relative mx-auto w-full max-w-[840px] px-4">
         <canvas
           ref={canvasRef}
@@ -2251,7 +1974,6 @@ const PixelStudio = ({
         )}
       </div>
 
-      {/* Desktop Bottom Control Bar */}
       <div
         className={`w-full px-6 md:px-14 pb-5 pt-2.5 flex items-center justify-between gap-3 text-[11.5px] ${
           isDarkSurface ? 'text-zinc-400' : 'text-[#52525B]'
@@ -2314,74 +2036,36 @@ const PixelStudio = ({
 };
 
 /* ============================================================================
-   5. PORTFOLIO CONTENT & EDITORIAL KNOWLEDGE BASE
+   8. EDITORIAL KNOWLEDGE BASE (WITH PROJECT CARDS SUPPORT)
    ============================================================================ */
-
-const SURFACES = [
-  { id: 'light', name: 'Studio Light', bg: '#F8F8F8', dark: false },
-  { id: 'paper', name: 'Warm Paper', bg: '#F6F3EC', dark: false },
-  { id: 'mist', name: 'Soft Mist', bg: '#F2F5F8', dark: false },
-  { id: 'dark', name: 'Cozy Dark', bg: '#121316', dark: true }
-];
-
-const ACCENTS = [
-  { id: 'gold', name: 'Sunburst Gold', color: '#F2BC1B' },
-  { id: 'cobalt', name: 'Cobalt', color: '#3D8BFF' },
-  { id: 'sage', name: 'Sage', color: '#4F9A6E' },
-  { id: 'coral', name: 'Coral', color: '#EE6A59' }
-];
-
-const PROJECTS = [
-  {
-    title: 'FinFlow OS',
-    description: 'Design System & motion tokens for 40+ fintech workflows',
-    tag: 'Design System',
-    year: '2025',
-    thumbBg: 'linear-gradient(135deg, #DBEAFE, #93C5FD)'
-  },
-  {
-    title: 'Pulse AI',
-    description: 'Spatial liquid-glass workflow UX & prompt canvas',
-    tag: 'AI Product',
-    year: '2025',
-    thumbBg: 'linear-gradient(135deg, #EDE9FE, #C4B5FD)'
-  },
-  {
-    title: 'Kora Pay',
-    description: 'Zero-friction mobile checkout & tactile micro-interactions',
-    tag: 'Mobile UX',
-    year: '2024',
-    thumbBg: 'linear-gradient(135deg, #DCFCE7, #86EFAC)'
-  },
-  {
-    title: 'Pixel Studio',
-    description: 'Interactive 448×124 Uint32Array WebCanvas diorama',
-    tag: 'Creative Dev',
-    year: '2026',
-    thumbBg: 'linear-gradient(135deg, #FEF3C7, #FCD34D)'
-  }
-];
-
-const SUGGESTED_PROMPTS = {
-  Personal: [
-    { id: 'who', text: 'Who is Palak, really?', icon: 'head' },
-    { id: 'story', text: "What's his story?", icon: 'portrait', bold: true },
-    { id: 'diff', text: 'What makes him different from other designers?', icon: 'briefcase' }
-  ],
-  Work: [
-    { id: 'work', text: 'Explore his work', icon: 'briefcase' },
-    { id: 'bridge', text: 'How does he bridge design & code?', icon: 'head', bold: true },
-    { id: 'stack', text: 'What tools & stack does he ship with?', icon: 'portrait' }
-  ],
-  Fun: [
-    { id: 'pets', text: 'Tell me about the cat & beagle', icon: 'portrait' },
-    { id: 'coffee', text: 'Brew a coffee in the studio', icon: 'head', bold: true },
-    { id: 'vinyl', text: 'What secrets are hidden on this page?', icon: 'briefcase' }
-  ]
-};
 
 function resolveEditorialResponse(query) {
   const q = query.toLowerCase();
+
+  // Specific project queries
+  const matchedProject = PROJECTS.find(
+    p => q.includes(p.id.replace('-', ' ')) || q.includes(p.flatTitle.toLowerCase()) || (p.id === 'mumbai-metro' && q.includes('metro'))
+  );
+  if (matchedProject) {
+    return {
+      showProjectCards: true,
+      paragraphs: [matchedProject.summary],
+      followUps: ['What are the key projects of Palak?', "What's his story?"],
+      studioZone: 'workstation'
+    };
+  }
+
+  // General work / key projects queries -> show pastel project cards right inside chat!
+  if (q.includes('project') || q.includes('work') || q.includes('portfolio') || q.includes('case stud')) {
+    return {
+      showProjectCards: true,
+      paragraphs: [
+        "Here are Palak's key shipped projects across civic transit, enterprise LIMS, and B2B marketplaces. Tap any card above to dive into its story."
+      ],
+      followUps: ['Who is Palak, really?', "What's his story?"],
+      studioZone: 'workstation'
+    };
+  }
 
   if (q.includes('who is palak')) {
     return {
@@ -2396,10 +2080,10 @@ function resolveEditorialResponse(query) {
   if (q.includes('story')) {
     return {
       paragraphs: [
-        "Palak's journey started with a deep curiosity for how visual craft and human psychology intersect. Over 7+ years, he moved from graphic & visual storytelling into end-to-end product design and frontend engineering.",
-        "Today, he builds cohesive design systems, AI-native interfaces, and tactile web experiences—prototyping directly in React, Canvas, and CSS so the final shipped product feels exactly like the vision."
+        "Palak's journey started with a deep curiosity for how visual craft and human psychology intersect. Over 7+ years, he moved from visual storytelling into end-to-end product design and frontend engineering.",
+        'Today, he builds cohesive design systems, AI-native interfaces, and tactile web experiences—prototyping directly in React, Canvas, and CSS so the shipped product matches the vision.'
       ],
-      followUps: ['Explore his work', 'What makes him different from other designers?'],
+      followUps: ['What are the key projects of Palak?', 'What makes him different from other designers?'],
       studioZone: 'workstation'
     };
   }
@@ -2407,32 +2091,19 @@ function resolveEditorialResponse(query) {
   if (q.includes('different') || q.includes('bridge')) {
     return {
       paragraphs: [
-        "Most handoffs lose the subtle 1% of craft—spring curves, optical spacing, and edge-case states. Because Palak designs and engineers in the same loop, he prototypes directly in real code.",
-        "He treats micro-interactions, performance, and typography as one unified discipline, shipping interfaces that feel calm, responsive, and quietly memorable."
+        'Most handoffs lose the subtle 1% of craft—spring curves, optical spacing, and edge-case states. Because Palak designs and engineers in the same loop, he prototypes directly in real code.'
       ],
-      followUps: ['Explore his work', 'Who is Palak, really?'],
+      followUps: ['What are the key projects of Palak?', 'Who is Palak, really?'],
       studioZone: 'workstation'
-    };
-  }
-
-  if (q.includes('work') || q.includes('finflow') || q.includes('pulse') || q.includes('kora') || q.includes('pixel studio')) {
-    return {
-      paragraphs: [
-        "Palak's recent highlights span FinFlow OS (a modular fintech design system), Pulse AI (a liquid-glass AI workflow canvas), Kora Pay (tactile mobile checkout), and this interactive 448×124 Pixel Studio Engine.",
-        "Click the yellow Project Highlights folder tucked behind this card to fan out all 4 draggable case-study cards and inspect them up close."
-      ],
-      followUps: ['Who is Palak, really?', 'How does he bridge design & code?'],
-      studioZone: 'workstation',
-      openFolder: true
     };
   }
 
   if (q.includes('coffee') || q.includes('espresso')) {
     return {
       paragraphs: [
-        "Sending Palak straight to the sage-green kitchen counter to pull a fresh espresso shot. Watch the pixel steam rise while he takes a quick break from the monitor."
+        'Sending Palak straight to the sage-green kitchen counter to pull a fresh espresso shot. Watch the pixel steam rise while he takes a quick break from the monitor.'
       ],
-      followUps: ['Tell me about the cat & beagle', 'Explore his work'],
+      followUps: ['Tell me about the cat & beagle', 'What are the key projects of Palak?'],
       studioZone: 'kitchen'
     };
   }
@@ -2440,40 +2111,40 @@ function resolveEditorialResponse(query) {
   if (q.includes('cat') || q.includes('beagle') || q.includes('pet')) {
     return {
       paragraphs: [
-        "The studio is supervised by two pixel companions: an orange tabby cat napping on the warm overhead LED bar above the workstation, and a tricolor beagle claiming the sage-bordered living room rug.",
-        "Tap either of them directly in the studio below to hear them meow or bark and watch their stretch animations."
+        'The studio is supervised by two pixel companions: an orange tabby cat napping on the warm overhead LED bar above the workstation, and a tricolor beagle claiming the sage-bordered living room rug.'
       ],
-      followUps: ['Brew a coffee in the studio', 'What secrets are hidden on this page?'],
+      followUps: ['Brew a coffee in the studio', 'Play some music on the vinyl'],
       studioZone: 'cat'
     };
   }
 
-  if (q.includes('secret') || q.includes('vinyl') || q.includes('fun')) {
+  if (q.includes('music') || q.includes('vinyl') || q.includes('track')) {
     return {
       paragraphs: [
-        "This homepage is packed with tactile details: click the black vinyl record peeking behind the folder to spin it with a lo-fi chord, drag project cards out of the folder onto the desk, toggle the warm studio lamps, or switch into Cozy Night mode."
+        'Dropped the needle on the studio vinyl player! You can switch between 5 mood tracks using the « and » buttons, or pause anytime from the mini vinyl icon in the header.'
       ],
-      followUps: ['Who is Palak, really?', 'Explore his work'],
-      studioZone: 'hall'
+      followUps: ['What are the key projects of Palak?', 'Who is Palak, really?'],
+      openPlayer: true
     };
   }
 
   return {
     paragraphs: [
-      "Palak Pitroda is a Product Designer & Engineer based in Gujarat, India with 7+ years across digital products. He focuses on turning complex workflows into tactile, human-centered interfaces using React, Tailwind, and custom motion systems."
+      'Palak Pitroda is a Product Designer & Engineer based in Gujarat, India with 7+ years across digital products. He turns complex workflows into tactile, human-centered interfaces.'
     ],
-    followUps: ['Explore his work', "What's his story?"],
+    followUps: ['What are the key projects of Palak?', "What's his story?"],
     studioZone: 'workstation'
   };
 }
 
 /* ============================================================================
-   6. MAIN APP COMPONENT
+   9. MAIN APP COMPONENT
    ============================================================================ */
 
 export default function App() {
   const [activeNav, setActiveNav] = useState('ask');
-  const [workProjectId, setWorkProjectId] = useState('');
+  const [scrolled, setScrolled] = useState(false);
+
   const [surfaceId, setSurfaceId] = useState('light');
   const [accentColor, setAccentColor] = useState('#F2BC1B');
   const [glassBlur, setGlassBlur] = useState(20);
@@ -2481,12 +2152,18 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [folderOpen, setFolderOpen] = useState(false);
-  const [vinylSpinning, setVinylSpinning] = useState(false);
 
+  // Vinyl Record Player State
+  const [playerOpen, setPlayerOpen] = useState(false);
+  const [miniPlayerOpen, setMiniPlayerOpen] = useState(false);
+  const [trackIndex, setTrackIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [trackProgress, setTrackProgress] = useState(0.28);
+
+  // Ask / Chat State
   const [promptMode, setPromptMode] = useState('Personal');
   const [inputValue, setInputValue] = useState('');
   const [activeQuestion, setActiveQuestion] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const [resultData, setResultData] = useState(null);
   const [answerVersion, setAnswerVersion] = useState(0);
 
@@ -2497,11 +2174,28 @@ export default function App() {
   const [sfxOn, setSfxOn] = useState(true);
   const [studioCommand, setStudioCommand] = useState(null);
 
-  const timerRef = useRef(null);
-
   const surface = SURFACES.find(s => s.id === surfaceId) || SURFACES[0];
   const isDark = surface.dark;
   const hasResult = Boolean(activeQuestion);
+  const currentTrack = MUSIC_TRACKS[trackIndex];
+  const showHeaderVinyl = isPlaying || activeNav !== 'ask';
+
+  // Track scroll for fixed header progressive blur
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Music progress bar ticker
+  useEffect(() => {
+    if (!isPlaying) return undefined;
+    const id = setInterval(() => {
+      setTrackProgress(p => (p >= 1 ? 0 : p + 0.008));
+    }, 500);
+    return () => clearInterval(id);
+  }, [isPlaying]);
 
   useEffect(() => {
     const onKey = e => {
@@ -2510,126 +2204,150 @@ export default function App() {
         setMobileMenuOpen(false);
         setMobileSuggestionsOpen(false);
         setMobileCatMenuOpen(false);
+        setMiniPlayerOpen(false);
+        setPlayerOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
-      if (timerRef.current) clearTimeout(timerRef.current);
+      studioAudio.stopMusic();
     };
   }, []);
 
-  const submitPrompt = useCallback(rawText => {
-    const text = rawText.trim();
-    if (!text) return;
-    studioAudio.playClick();
-    setMobileSuggestionsOpen(false);
-    setMobileCatMenuOpen(false);
-    setInputValue('');
-    setActiveQuestion(text);
-    setIsLoading(true);
+  const playTrackByIndex = useCallback(idx => {
+    const next = (idx + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
+    setTrackIndex(next);
+    setTrackProgress(0.06);
+    setIsPlaying(true);
+    studioAudio.startTrack(MUSIC_TRACKS[next]);
+  }, []);
 
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
+  const togglePlayPause = useCallback(() => {
+    if (isPlaying) {
+      studioAudio.stopMusic();
+      setIsPlaying(false);
+    } else {
+      setIsPlaying(true);
+      studioAudio.startTrack(MUSIC_TRACKS[trackIndex]);
+    }
+  }, [isPlaying, trackIndex]);
+
+  const handleOpenVinyl = useCallback(() => {
+    studioAudio.playClick();
+    setFolderOpen(false);
+    setPlayerOpen(true);
+    if (!isPlaying) {
+      setIsPlaying(true);
+      studioAudio.startTrack(MUSIC_TRACKS[trackIndex]);
+    }
+  }, [isPlaying, trackIndex]);
+
+  const submitPrompt = useCallback(
+    rawText => {
+      const text = rawText.trim();
+      if (!text) return;
+      studioAudio.playClick();
+      setMobileSuggestionsOpen(false);
+      setMobileCatMenuOpen(false);
+      setFolderOpen(false);
+      setPlayerOpen(false);
+      setInputValue('');
+      setActiveQuestion(text);
+
       const response = resolveEditorialResponse(text);
       setResultData(response);
       setAnswerVersion(v => v + 1);
-      setIsLoading(false);
       if (response.studioZone) {
         setStudioCommand({ zone: response.studioZone, ts: Date.now() });
       }
-      if (response.openFolder) {
-        setFolderOpen(true);
+      if (response.openPlayer) {
+        setPlayerOpen(true);
+        if (!isPlaying) {
+          setIsPlaying(true);
+          studioAudio.startTrack(MUSIC_TRACKS[trackIndex]);
+        }
       }
-    }, 620);
-  }, []);
+    },
+    [isPlaying, trackIndex]
+  );
 
   const handleRestart = useCallback(() => {
     studioAudio.playClick();
-    if (timerRef.current) clearTimeout(timerRef.current);
     setActiveQuestion('');
     setResultData(null);
-    setIsLoading(false);
     setInputValue('');
     setFolderOpen(false);
+    setPlayerOpen(false);
     setMobileSuggestionsOpen(false);
     setActiveNav('ask');
   }, []);
 
   const handleNavSelect = id => {
     studioAudio.playClick();
-    setActiveNav(id);
     setMobileMenuOpen(false);
+    setMiniPlayerOpen(false);
+    const link = PAGE_LINKS[id];
+    if (link) {
+      window.location.href = link;
+      return;
+    }
     if (id === 'ask') {
       handleRestart();
-    } else if (id === 'about') {
-      setPromptMode('Personal');
-      submitPrompt('Who is Palak, really?');
-    } else if (id === 'work') {
-      setPromptMode('Work');
-      setFolderOpen(true);
-    } else if (id === 'fun') {
-      setPromptMode('Fun');
-      setFolderOpen(false);
-    } else if (id === 'thoughts') {
-      setPromptMode('Personal');
-      submitPrompt("What's his story?");
+    } else {
+      setActiveNav(id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  const toggleVinyl = () => {
-    setVinylSpinning(v => !v);
-    studioAudio.playVinylChord();
-  };
-
-  const navItems = [
-    {
-      id: 'ask',
-      label: 'Ask',
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C7.03 2 3 5.8 3 10.5c0 2.75 1.38 5.2 3.55 6.77-.15 1.36-.72 2.66-1.55 3.63a.5.5 0 0 0 .45.82c2.1-.2 3.92-.92 5.2-1.85.44.08.89.13 1.35.13 4.97 0 9-3.8 9-8.5S16.97 2 12 2Zm0 4.2 1.15 2.65L15.8 10l-2.65 1.15L12 13.8l-1.15-2.65L8.2 10l2.65-1.15L12 6.2Z" />
-        </svg>
-      )
-    },
-    {
-      id: 'thoughts',
-      label: 'Thoughts',
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 3.05 1.85 5.67 4.5 6.84L9.2 21h5.6l.2-3.66a7.5 7.5 0 0 0 4.5-6.84A7.5 7.5 0 0 0 12 3Z" />
-        </svg>
-      )
-    },
-    {
-      id: 'about',
-      label: 'About',
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-          <circle cx="12" cy="7.5" r="4" />
-          <path d="M4.5 20.5c0-3.8 3.36-6.5 7.5-6.5s7.5 2.7 7.5 6.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1Z" />
-        </svg>
-      )
-    },
-    {
-      id: 'work',
-      label: 'Work',
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M9 3h6v2h-1v4.2l4.7 8.1A2 2 0 0 1 17 20.3H7a2 2 0 0 1-1.7-3l4.7-8.1V5H9V3Z" />
-        </svg>
-      )
-    },
-    {
-      id: 'fun',
-      label: 'Fun',
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2.5 14.4 8l5.6.8-4.1 3.9 1 5.8L12 15.7 7.1 18.5l1-5.8L4 8.8 9.6 8 12 2.5Z" />
-        </svg>
-      )
-    }
-  ];
+  // EXACT 4 HEADER NAV ITEMS MATCHING FIGMA SCREENSHOT
+  const navItems = useMemo(
+    () => [
+      {
+        id: 'ask',
+        label: 'Ask',
+        icon: (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2.5C6.8 2.5 2.5 6.4 2.5 11.2c0 2.7 1.35 5.1 3.45 6.65-.12 1.35-.65 2.65-1.45 3.6a.5.5 0 0 0 .45.82c2.1-.2 3.9-.92 5.15-1.85.62.12 1.25.18 1.9.18 5.2 0 9.5-3.9 9.5-8.7S17.2 2.5 12 2.5Zm0 4.2 1.2 2.75 2.75 1.2-2.75 1.2L12 14.6l-1.2-2.75-2.75-1.2 2.75-1.2L12 6.7Z" />
+          </svg>
+        )
+      },
+      {
+        id: 'work',
+        label: 'Work',
+        icon: (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 6V4.5A2.5 2.5 0 0 1 11.5 2h1A2.5 2.5 0 0 1 15 4.5V6" />
+            <path d="M5 10.5A5.5 5.5 0 0 1 10.5 5h3A5.5 5.5 0 0 1 19 10.5V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8.5Z" />
+            <rect x="8.2" y="12.5" width="7.6" height="5.8" rx="1.6" />
+            <line x1="8.5" y1="15.2" x2="15.5" y2="15.2" />
+            <path d="M5 14H3.5a1 1 0 0 0-1 1v2.5a1 1 0 0 0 1 1H5" />
+            <path d="M19 14h1.5a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1H19" />
+          </svg>
+        )
+      },
+      {
+        id: 'about',
+        label: 'About',
+        icon: (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="7.5" r="4" />
+            <path d="M4.5 20.5c0-3.8 3.36-6.5 7.5-6.5s7.5 2.7 7.5 6.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1Z" />
+          </svg>
+        )
+      },
+      {
+        id: 'updates',
+        label: 'Updates',
+        icon: (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5.5 5h13a1.5 1.5 0 0 1 1.25 2.33L16.8 12l2.95 4.67A1.5 1.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-9A2.5 2.5 0 0 1 5.5 5Zm1.75 3.5a1 1 0 0 0-1 1v1.5a.75.75 0 0 0 1.5 0v-.75h.75a.75.75 0 0 0 0-1.5H7.25Z" />
+          </svg>
+        )
+      }
+    ],
+    []
+  );
 
   const renderCategoryIcon = cat => {
     if (cat === 'Personal') {
@@ -2688,8 +2406,8 @@ export default function App() {
 
   const liquidGlassStyle = {
     background: isDark
-      ? 'linear-gradient(155deg, rgba(28, 29, 34, 0.72) 0%, rgba(22, 23, 27, 0.58) 55%, rgba(28, 29, 34, 0.70) 100%)'
-      : 'linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.54) 55%, rgba(255, 255, 255, 0.68) 100%)',
+      ? 'linear-gradient(155deg, rgba(28, 29, 34, 0.74) 0%, rgba(22, 23, 27, 0.60) 55%, rgba(28, 29, 34, 0.72) 100%)'
+      : 'linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.56) 55%, rgba(255, 255, 255, 0.70) 100%)',
     backdropFilter: `blur(${glassBlur}px) saturate(190%)`,
     WebkitBackdropFilter: `blur(${glassBlur}px) saturate(190%)`,
     border: isDark ? '1px solid rgba(255,255,255,0.12)' : '1px solid rgba(255,255,255,0.88)',
@@ -2698,15 +2416,16 @@ export default function App() {
       : 'inset 0 1.5px 1px rgba(255,255,255,0.92), inset 0 -1px 2px rgba(0,0,0,0.03), 0 14px 38px -12px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.07)'
   };
 
-  const renderFolderCluster = (sizeScale = 0.7) => (
-    <>
-      {/* Vinyl Record: zIndex 6 (always behind folder & behind liquid glass z-20) */}
+  const renderFolderAndVinyl = () => (
+    <div className="relative flex items-end">
+      {/* Peeking Black Vinyl Record (zIndex 6) */}
       <button
         type="button"
-        onClick={toggleVinyl}
-        title={vinylSpinning ? 'Pause vinyl' : 'Spin vinyl record'}
-        className={`absolute -right-[42px] top-[6px] w-[114px] h-[114px] rounded-full cursor-pointer transition-transform duration-300 hover:translate-x-1.5 ${
-          vinylSpinning ? 'vinyl-spin' : ''
+        onClick={handleOpenVinyl}
+        title="Open Vinyl Record Player"
+        aria-label="Open Vinyl Record Player"
+        className={`absolute -right-[40px] top-[6px] w-[112px] h-[112px] rounded-full cursor-pointer transition-transform duration-300 hover:translate-x-2 ${
+          isPlaying ? 'vinyl-spin' : ''
         }`}
         style={{
           zIndex: 6,
@@ -2714,7 +2433,6 @@ export default function App() {
             'repeating-radial-gradient(circle at center, #111113 0px, #111113 2px, #202025 2.5px, #111113 3.5px)',
           boxShadow: '0 8px 20px rgba(0,0,0,0.22), inset 0 0 0 1px rgba(255,255,255,0.08)'
         }}
-        aria-label="Spin vinyl record"
       >
         <span
           className="pointer-events-none absolute inset-0 rounded-full opacity-35"
@@ -2723,34 +2441,20 @@ export default function App() {
               'conic-gradient(from 40deg, transparent 0deg, rgba(255,255,255,0.45) 28deg, transparent 65deg, transparent 210deg, rgba(255,255,255,0.3) 240deg, transparent 280deg)'
           }}
         />
-        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[38px] h-[38px] rounded-full bg-[#DC2626] flex items-center justify-center shadow-inner">
+        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[36px] h-[36px] rounded-full bg-[#DC2626] flex items-center justify-center shadow-inner">
           <span className="w-[7px] h-[7px] rounded-full bg-[#111113]" />
         </span>
       </button>
 
-      {/* React Bits <Folder />: NO z-index wrapper so documents (z-35) pop above liquid glass (z-20) while flap (z-12) stays behind! */}
-      <Folder
+      {/* Bounded Project Highlights Folder */}
+      <ProjectFolder
         color={accentColor}
-        paperColor="#FFFFFF"
-        tabPosition="left"
-        size={sizeScale}
-        theme={isDark ? 'dark' : 'light'}
         open={folderOpen}
         onOpenChange={setFolderOpen}
-        items={PROJECTS}
-        onItemClick={item => {
-          submitPrompt(`Tell me about ${item.title}`);
-        }}
-        frontContent={
-          <div className="px-3.5 pt-3 text-left">
-            <div className="text-[11px] font-semibold text-[#1F1907] tracking-[-0.015em] leading-tight">
-              Project Highlights
-            </div>
-            <div className="text-[9.5px] font-normal text-[#5A490B] leading-tight mt-0.5">4 Projects</div>
-          </div>
-        }
+        isDark={isDark}
+        onSelectProject={proj => submitPrompt(`Tell me about ${proj.flatTitle}`)}
       />
-    </>
+    </div>
   );
 
   const renderAppearanceControls = () => (
@@ -2771,10 +2475,7 @@ export default function App() {
                     : 'border-black/[0.07] hover:bg-black/[0.03]'
               }`}
             >
-              <span
-                className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
-                style={{ backgroundColor: s.bg }}
-              />
+              <span className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0" style={{ backgroundColor: s.bg }} />
               <span className="truncate">{s.name}</span>
             </button>
           ))}
@@ -2816,6 +2517,80 @@ export default function App() {
     </div>
   );
 
+  // Header Mini Vinyl Control (visible whenever music is playing OR on Work/About/Updates)
+  const renderHeaderMiniVinyl = () =>
+    showHeaderVinyl && (
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => {
+            studioAudio.playClick();
+            setMiniPlayerOpen(v => !v);
+          }}
+          title={`Music: ${currentTrack.title}`}
+          aria-label="Toggle mini vinyl music player"
+          className={`w-9 h-9 rounded-full flex items-center justify-center transition-transform hover:scale-105 cursor-pointer ${
+            isPlaying ? 'vinyl-spin' : ''
+          }`}
+          style={{
+            background:
+              'repeating-radial-gradient(circle at center, #111113 0px, #111113 1.8px, #27272A 2.4px, #111113 3.2px)',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.18)'
+          }}
+        >
+          <span className="w-3.5 h-3.5 rounded-full flex items-center justify-center" style={{ background: currentTrack.coverStyle }}>
+            <span className="w-1 h-1 rounded-full bg-white" />
+          </span>
+        </button>
+
+        {miniPlayerOpen && (
+          <div
+            className={`absolute left-0 mt-2.5 w-[236px] rounded-2xl p-3.5 border shadow-xl backdrop-blur-xl z-50 ${
+              isDark ? 'bg-zinc-900/92 border-white/15 text-zinc-100' : 'bg-white/92 border-black/[0.08] text-[#18181B]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <div className="min-w-0">
+                <div className="text-[10px] font-medium uppercase tracking-wider opacity-55">{currentTrack.mood}</div>
+                <div className="text-[13px] font-semibold truncate">{currentTrack.title}</div>
+                <div className="text-[11px] opacity-65 truncate">{currentTrack.artist}</div>
+              </div>
+              <button
+                type="button"
+                onClick={togglePlayPause}
+                className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center cursor-pointer ${
+                  isDark ? 'bg-white text-black' : 'bg-[#18181B] text-white'
+                }`}
+                aria-label={isPlaying ? 'Pause' : 'Play'}
+              >
+                {isPlaying ? (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16" rx="1" />
+                    <rect x="14" y="4" width="4" height="16" rx="1" />
+                  </svg>
+                ) : (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="6 4 20 12 6 20 6 4" />
+                  </svg>
+                )}
+              </button>
+            </div>
+            <div className="flex items-center justify-between pt-2 border-t border-current/10 text-[11px] font-medium">
+              <button type="button" onClick={() => playTrackByIndex(trackIndex - 1)} className="hover:opacity-70 cursor-pointer">
+                « Prev
+              </button>
+              <span className="opacity-50">
+                {trackIndex + 1} / {MUSIC_TRACKS.length}
+              </span>
+              <button type="button" onClick={() => playTrackByIndex(trackIndex + 1)} className="hover:opacity-70 cursor-pointer">
+                Next »
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+
   return (
     <div
       className="min-h-screen flex flex-col justify-between overflow-x-hidden transition-colors duration-300"
@@ -2832,145 +2607,142 @@ export default function App() {
         }
         .vinyl-spin { animation: spinVinyl 4.5s linear infinite; }
 
-        @keyframes pixelWave {
-          0%, 100% { opacity: 0.35; transform: scaleX(0.98); }
-          50% { opacity: 0.95; transform: scaleX(1); }
+        @keyframes eqBounce {
+          0%, 100% { transform: scaleY(0.35); }
+          50% { transform: scaleY(1); }
         }
-        .pixel-skel-block {
-          animation: pixelWave 0.72s steps(4, end) infinite;
-          transform-origin: left center;
-        }
-
-        @keyframes pixelBlink {
-          0%, 49% { opacity: 1; }
-          50%, 100% { opacity: 0; }
-        }
-        .pixel-cursor { animation: pixelBlink 0.7s steps(2, end) infinite; }
-
-        @keyframes editorialReveal {
-          0% { opacity: 0; filter: blur(6px); transform: translateY(4px); }
-          100% { opacity: 1; filter: blur(0); transform: translateY(0); }
-        }
-        .editorial-reveal {
-          animation: editorialReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        .eq-bar {
+          animation: eqBounce 0.72s ease-in-out infinite;
+          transform-origin: center;
         }
       `}</style>
 
       {/* ====================================================================
-          DESKTOP HEADER (md:flex)
+          FIXED MASTER HEADER (DESKTOP + MOBILE) WITH SCROLL BLUR
          ==================================================================== */}
-      <header className="hidden md:flex w-full px-14 pt-6 pb-2 items-center justify-between relative z-40">
-        <button
-          type="button"
-          onClick={handleRestart}
-          title="Return to Home"
-          className={`w-9 h-9 rounded-full transition-transform hover:scale-105 cursor-pointer ${
-            isDark ? 'bg-zinc-700' : 'bg-[#D9D9D9]'
-          }`}
-          aria-label="Reset to Home"
-        />
+      <header
+        className={`fixed top-0 inset-x-0 z-50 h-[68px] transition-all duration-300 ${
+          scrolled
+            ? isDark
+              ? 'bg-[#121316]/72 backdrop-blur-xl border-b border-white/[0.08]'
+              : 'bg-[#F8F8F8]/72 backdrop-blur-xl border-b border-black/[0.06]'
+            : 'bg-transparent'
+        }`}
+      >
+        {/* Desktop Header Inner */}
+        <div className="hidden md:flex h-full w-full px-14 items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleRestart}
+              title="Return to Ask / Home"
+              className={`w-9 h-9 rounded-full transition-transform hover:scale-105 cursor-pointer ${
+                isDark ? 'bg-zinc-700' : 'bg-[#EAEAEA]'
+              }`}
+              aria-label="Reset to Home"
+            />
+            {renderHeaderMiniVinyl()}
+          </div>
 
-        <nav className="flex items-center gap-5" aria-label="Primary navigation">
-          {navItems.map(item => {
-            const active = activeNav === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNavSelect(item.id)}
-                className={`flex items-center gap-1.5 rounded-full transition-all cursor-pointer ${
-                  active
-                    ? isDark
-                      ? 'bg-zinc-800 text-white px-3.5 py-1.5 text-[13px] font-medium'
-                      : 'bg-[#EAEAEA] text-[#18181B] px-3.5 py-1.5 text-[13px] font-medium'
-                    : isDark
-                      ? 'p-1.5 text-zinc-400 hover:text-white'
-                      : 'p-1.5 text-[#27272A] hover:opacity-70'
+          <nav className="flex items-center gap-5" aria-label="Primary navigation">
+            {navItems.map(item => {
+              const active = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavSelect(item.id)}
+                  className={`flex items-center gap-1.5 rounded-full transition-all cursor-pointer ${
+                    active
+                      ? isDark
+                        ? 'bg-zinc-800 text-white px-3.5 py-1.5 text-[13px] font-medium'
+                        : 'bg-[#EAEAEA] text-[#18181B] px-3.5 py-1.5 text-[13px] font-medium'
+                      : isDark
+                        ? 'p-1.5 text-zinc-400 hover:text-white'
+                        : 'p-1.5 text-[#27272A] hover:opacity-70'
+                  }`}
+                >
+                  {item.icon}
+                  {active && <span>{item.label}</span>}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                studioAudio.playClick();
+                setAppearanceOpen(v => !v);
+              }}
+              title="Appearance"
+              aria-label="Appearance settings"
+              className={`p-2 rounded-full transition-colors cursor-pointer ${
+                isDark ? 'text-zinc-400 hover:text-white hover:bg-white/10' : 'text-[#71717A] hover:text-[#18181B] hover:bg-black/5'
+              }`}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="3" width="15" height="6" rx="1.5" />
+                <path d="M17 6h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-7v3" />
+                <rect x="10" y="15" width="4" height="6" rx="1" />
+              </svg>
+            </button>
+
+            {appearanceOpen && (
+              <div
+                className={`absolute right-0 mt-2 w-[268px] rounded-2xl p-4 shadow-xl border backdrop-blur-xl z-50 ${
+                  isDark ? 'bg-zinc-900/92 border-white/15 text-zinc-100' : 'bg-white/92 border-black/[0.08] text-[#18181B]'
                 }`}
               >
-                {item.icon}
-                {active && <span>{item.label}</span>}
-              </button>
-            );
-          })}
-        </nav>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-[12px] font-semibold">Appearance</span>
+                  <button type="button" onClick={() => setAppearanceOpen(false)} className="text-[11px] opacity-60 hover:opacity-100 cursor-pointer">
+                    Done
+                  </button>
+                </div>
+                {renderAppearanceControls()}
+              </div>
+            )}
+          </div>
+        </div>
 
-        <div className="relative">
+        {/* Mobile Header Inner */}
+        <div className="flex md:hidden h-full w-full px-5 items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleRestart}
+              className={`w-9 h-9 rounded-full active:scale-95 transition-transform cursor-pointer ${
+                isDark ? 'bg-zinc-700' : 'bg-[#EAEAEA]'
+              }`}
+              aria-label="Return to Mobile Home"
+            />
+            {renderHeaderMiniVinyl()}
+          </div>
+
           <button
             type="button"
             onClick={() => {
               studioAudio.playClick();
-              setAppearanceOpen(v => !v);
+              setMobileMenuOpen(v => !v);
             }}
-            title="Appearance"
-            aria-label="Appearance settings"
-            className={`p-2 rounded-full transition-colors cursor-pointer ${
-              isDark ? 'text-zinc-400 hover:text-white hover:bg-white/10' : 'text-[#71717A] hover:text-[#18181B] hover:bg-black/5'
-            }`}
+            className="p-2 rounded-full cursor-pointer"
+            aria-label="Open menu"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="2" y="3" width="15" height="6" rx="1.5" />
-              <path d="M17 6h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-7v3" />
-              <rect x="10" y="15" width="4" height="6" rx="1" />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
             </svg>
           </button>
-
-          {appearanceOpen && (
-            <div
-              className={`absolute right-0 mt-2 w-[268px] rounded-2xl p-4 shadow-xl border backdrop-blur-xl z-50 ${
-                isDark ? 'bg-zinc-900/90 border-white/15 text-zinc-100' : 'bg-white/90 border-black/[0.08] text-[#18181B]'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[12px] font-semibold">Appearance</span>
-                <button
-                  type="button"
-                  onClick={() => setAppearanceOpen(false)}
-                  className="text-[11px] opacity-60 hover:opacity-100 cursor-pointer"
-                >
-                  Done
-                </button>
-              </div>
-              {renderAppearanceControls()}
-            </div>
-          )}
         </div>
       </header>
 
-      {/* ====================================================================
-          MOBILE HEADER (md:hidden)
-         ==================================================================== */}
-      <header className="flex md:hidden w-full px-5 pt-5 pb-2 items-center justify-between relative z-40">
-        <button
-          type="button"
-          onClick={handleRestart}
-          className={`w-10 h-10 rounded-full active:scale-95 transition-transform cursor-pointer ${
-            isDark ? 'bg-zinc-700' : 'bg-[#D6D6D6]'
-          }`}
-          aria-label="Return to Mobile Home"
-        />
-
-        <button
-          type="button"
-          onClick={() => {
-            studioAudio.playClick();
-            setMobileMenuOpen(v => !v);
-          }}
-          className="p-2 rounded-full cursor-pointer"
-          aria-label="Open menu"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
-          </svg>
-        </button>
-      </header>
-
-      {/* Mobile Frosted Slide-down Menu */}
+      {/* Mobile Frosted Slide-Down Menu */}
       {mobileMenuOpen && (
         <div
-          className={`md:hidden fixed inset-x-4 top-[72px] z-50 rounded-3xl p-5 border shadow-2xl backdrop-blur-2xl ${
+          className={`md:hidden fixed inset-x-4 top-[74px] z-50 rounded-3xl p-5 border shadow-2xl backdrop-blur-2xl ${
             isDark ? 'bg-zinc-900/92 border-white/15 text-zinc-100' : 'bg-white/92 border-black/[0.08] text-[#18181B]'
           }`}
         >
@@ -3013,11 +2785,7 @@ export default function App() {
             >
               Studio: {nightMode ? 'Night' : 'Day'}
             </button>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-[12px] font-semibold opacity-70 cursor-pointer"
-            >
+            <button type="button" onClick={() => setMobileMenuOpen(false)} className="text-[12px] font-semibold opacity-70 cursor-pointer">
               Close
             </button>
           </div>
@@ -3025,53 +2793,137 @@ export default function App() {
       )}
 
       {/* ====================================================================
-          DESKTOP MAIN STAGE (md:flex) — HOME & UNIFIED TALL RESULT PANEL
+          PLACEHOLDER PAGES FOR WORK / ABOUT / UPDATES (WHEN PAGE_LINKS IS EMPTY)
          ==================================================================== */}
-      <div className="hidden md:flex flex-1 flex-col justify-between relative">
-        <main className="w-full max-w-[660px] mx-auto px-5 relative mt-8 flex-1 flex flex-col justify-center">
-          {/* Shared stacking context for Hero + Folder/Vinyl + Liquid Glass Box */}
-          <div className="relative">
-            {/* Hero Copy + Folder & Vinyl */}
-            <div className="flex items-end justify-between relative">
-              <div className="pb-4 pr-4">
-                <h1 className="text-[16.5px] font-medium tracking-[-0.02em] leading-[1.35]">
-                  I'm Palak. Product Designer &amp; Engineer.
-                </h1>
-                <p className={`text-[16.5px] tracking-[-0.015em] leading-[1.35] mt-0.5 ${isDark ? 'text-zinc-400' : 'text-[#8E8E93]'}`}>
-                  I build things people (&amp; designers) actually enjoy using.
-                </p>
+      {activeNav !== 'ask' ? (
+        <main className="flex-1 pt-[110px] pb-24 px-5 max-w-[760px] mx-auto w-full">
+          <FadeContent key={activeNav} effect="mist" duration={0.9} trigger="mount">
+            <div className="rounded-[28px] p-7 sm:p-9" style={liquidGlassStyle}>
+              <div className="text-[11px] font-mono uppercase tracking-[0.08em] opacity-55 mb-2">
+                {activeNav} · Page Ready to Link
               </div>
+              <h1 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] capitalize mb-3">
+                {activeNav === 'work' ? 'Selected Work' : activeNav === 'about' ? 'About Palak' : 'Studio Updates'}
+              </h1>
+              <p className={`text-[15.5px] leading-[1.65] mb-6 ${isDark ? 'text-zinc-300' : 'text-[#52525B]'}`}>
+                This fixed blurred header and the mini vinyl player beside the avatar stay persistent across every page. Drop your URL into{' '}
+                <code className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[13px]">PAGE_LINKS.{activeNav}</code> at the top of{' '}
+                <code className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[13px]">App.tsx</code> whenever your dedicated page is ready.
+              </p>
 
-              {/* Positioned container WITHOUT z-index so children share stacking context with z-20 glass box */}
-              <div className="relative shrink-0 mr-2 -mb-[38px]">
-                {renderFolderCluster(0.7)}
-              </div>
+              {activeNav === 'work' && (
+                <div className="flex flex-wrap gap-3 mb-7">
+                  {PROJECTS.map(p => (
+                    <ProjectHighlightCard
+                      key={p.id}
+                      project={p}
+                      onClick={() => {
+                        setActiveNav('ask');
+                        submitPrompt(`Tell me about ${p.flatTitle}`);
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={handleRestart}
+                className={`rounded-full px-5 py-2.5 text-[13px] font-medium transition cursor-pointer ${
+                  isDark ? 'bg-white text-black hover:opacity-90' : 'bg-[#18181B] text-white hover:opacity-90'
+                }`}
+              >
+                ← Back to Ask
+              </button>
             </div>
+          </FadeContent>
+        </main>
+      ) : (
+        <>
+          {/* ====================================================================
+              DESKTOP MAIN STAGE (md:flex) — HOME, RESULT WITH CARDS & RECORD PLAYER
+             ==================================================================== */}
+          <div className="hidden md:flex flex-1 flex-col justify-between pt-[76px] relative">
+            <main className="w-full max-w-[660px] mx-auto px-5 relative mt-6 flex-1 flex flex-col justify-center">
+              <FadeContent effect="mist" duration={0.95} trigger="mount">
+                <div className="relative">
+                  {/* Hero Copy + Folder & Vinyl */}
+                  <div className="flex items-end justify-between relative">
+                    <div className="pb-4 pr-4">
+                      <h1 className="text-[16.5px] font-medium tracking-[-0.02em] leading-[1.35]">
+                        I'm Palak. Product Designer &amp; Engineer.
+                      </h1>
+                      <p className={`text-[16.5px] tracking-[-0.015em] leading-[1.35] mt-0.5 ${isDark ? 'text-zinc-400' : 'text-[#8E8E93]'}`}>
+                        I build things people (&amp; designers) actually enjoy using.
+                      </p>
+                    </div>
 
-            {/* UNIFIED LIQUID-GLASS CONTAINER (z-20)
-                Expands smoothly downward over the pixel-art footer when in Result state! */}
-            <div
-              className={`relative z-20 rounded-[28px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                hasResult ? 'p-6 pb-5 -mb-[108px]' : 'px-5 pt-4 pb-3.5'
-              }`}
-              style={liquidGlassStyle}
-            >
-              {/* RESULT MODE: Single-Turn Editorial Rewrite Area */}
-              {hasResult && (
-                <div className="mb-5">
-                  <div className="min-h-[152px]">
-                    {isLoading ? (
-                      <PixelSkeletonLoader isDark={isDark} />
-                    ) : (
-                      resultData && (
-                        <div key={answerVersion} className="editorial-reveal">
-                          <div className="space-y-3.5 text-[17.5px] leading-[1.6] tracking-[-0.015em] font-normal">
+                    <div className="relative shrink-0 mr-4 -mb-[38px]">{renderFolderAndVinyl()}</div>
+                  </div>
+
+                  {/* Desktop Floating Vinyl Record Player (Record player_Web.jpg) */}
+                  {playerOpen && (
+                    <div className="absolute -right-[46px] -top-[28px] z-[38]">
+                      <FadeContent effect="focus" duration={0.35} trigger="mount">
+                        <VinylRecordPlayer
+                          track={currentTrack}
+                          isPlaying={isPlaying}
+                          progress={trackProgress}
+                          onTogglePlay={togglePlayPause}
+                          onPrev={() => playTrackByIndex(trackIndex - 1)}
+                          onNext={() => playTrackByIndex(trackIndex + 1)}
+                          onClose={() => setPlayerOpen(false)}
+                          isDark={isDark}
+                          variant="desktop"
+                        />
+                      </FadeContent>
+                    </div>
+                  )}
+
+                  {/* UNIFIED LIQUID-GLASS CONTAINER (z-20) */}
+                  <div
+                    className={`relative z-20 rounded-[28px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      hasResult ? 'p-6 pb-5 -mb-[108px]' : 'px-5 pt-4 pb-3.5'
+                    }`}
+                    style={liquidGlassStyle}
+                  >
+                    {/* RESULT MODE: Project Cards + <ScrambledText /> Editorial Rewrite */}
+                    {hasResult && resultData && (
+                      <div className="mb-5">
+                        <div className="min-h-[152px]">
+                          {resultData.showProjectCards && (
+                            <FadeContent key={`cards-${answerVersion}`} effect="mist" duration={0.75} trigger="mount" className="mb-4">
+                              <div className="flex flex-wrap gap-2.5">
+                                {PROJECTS.map(p => (
+                                  <ProjectHighlightCard
+                                    key={p.id}
+                                    project={p}
+                                    compact
+                                    onClick={() => submitPrompt(`Tell me about ${p.flatTitle}`)}
+                                  />
+                                ))}
+                              </div>
+                            </FadeContent>
+                          )}
+
+                          <div className="space-y-3 text-[17px] leading-[1.6] tracking-[-0.015em] font-normal">
                             {resultData.paragraphs.map((p, idx) => (
-                              <p key={idx}>{p}</p>
+                              <p key={`${answerVersion}-${idx}`}>
+                                <ScrambledText
+                                  key={`${answerVersion}-${idx}`}
+                                  radius={85}
+                                  duration={0.9}
+                                  speed={0.55}
+                                  scrambleChars=".:"
+                                  clickBurst
+                                  intro
+                                >
+                                  {p}
+                                </ScrambledText>
+                              </p>
                             ))}
                           </div>
 
-                          {/* Follow-up pills right beneath answer */}
                           <div className="mt-4 flex flex-wrap items-center gap-2">
                             {resultData.followUps.map((f, idx) => (
                               <button
@@ -3089,490 +2941,423 @@ export default function App() {
                             ))}
                           </div>
                         </div>
-                      )
-                    )}
-                  </div>
 
-                  {/* Single Active User Question Bubble aligned bottom-right */}
-                  <div className="mt-4 flex justify-end">
-                    <div
-                      className={`rounded-[18px] rounded-br-[6px] px-4 py-2.5 text-[14px] font-medium ${
-                        isDark ? 'bg-white/12 text-white' : 'bg-[#EAEAEA]/90 text-[#18181B]'
-                      }`}
-                    >
-                      {activeQuestion}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* INPUT BOX (Standalone on Home, Nested Inner Card on Result) */}
-              <form
-                onSubmit={e => {
-                  e.preventDefault();
-                  submitPrompt(inputValue);
-                }}
-                className={
-                  hasResult
-                    ? `rounded-[22px] p-4 border ${
-                        isDark ? 'bg-zinc-900/70 border-white/10' : 'bg-white/75 border-black/[0.08]'
-                      }`
-                    : 'min-h-[96px] flex flex-col justify-between'
-                }
-              >
-                <div className="flex items-center gap-3">
-                  <input
-                    type="text"
-                    value={inputValue}
-                    onChange={e => setInputValue(e.target.value)}
-                    placeholder="What do you want to ask?"
-                    className={`w-full bg-transparent outline-none text-[15px] tracking-[-0.01em] ${
-                      isDark ? 'text-zinc-100 placeholder:text-zinc-400' : 'text-[#18181B] placeholder:text-[#7A7A82]'
-                    }`}
-                  />
-                  {inputValue.trim().length > 0 && (
-                    <button
-                      type="submit"
-                      aria-label="Send question"
-                      className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center transition-transform hover:scale-105 cursor-pointer ${
-                        isDark ? 'bg-white text-black' : 'bg-[#18181B] text-white'
-                      }`}
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                        <polyline points="12 5 19 12 12 19" />
-                      </svg>
-                    </button>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between pt-4">
-                  <div className="flex items-center gap-2">
-                    {['Personal', 'Work', 'Fun'].map(cat => {
-                      const active = promptMode === cat;
-                      return (
-                        <button
-                          key={cat}
-                          type="button"
-                          onClick={() => {
-                            studioAudio.playClick();
-                            setPromptMode(cat);
-                          }}
-                          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] transition-all cursor-pointer ${
-                            active
-                              ? isDark
-                                ? 'bg-white/15 text-white font-medium border border-white/15'
-                                : 'bg-[#EBEBEB] text-[#18181B] font-medium border border-black/[0.04]'
-                              : isDark
-                                ? 'bg-white/5 hover:bg-white/10 text-zinc-400 border border-white/10'
-                                : 'bg-white/60 hover:bg-white text-[#71717A] border border-black/[0.08]'
-                          }`}
-                        >
-                          {renderCategoryIcon(cat)}
-                          <span>{cat}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Red RESTART button in Result state */}
-                  {hasResult && (
-                    <button
-                      type="button"
-                      onClick={handleRestart}
-                      className="flex items-center gap-1.5 text-[11.5px] font-semibold tracking-wide text-[#DC2626] hover:opacity-80 transition cursor-pointer"
-                    >
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                        <path d="M3 3v5h5" />
-                      </svg>
-                      <span>RESTART</span>
-                    </button>
-                  )}
-                </div>
-              </form>
-
-              {/* Bottom Suggestion Strip INSIDE the frosted panel when Result is active */}
-              {hasResult && (
-                <div className="mt-4 px-1 flex flex-wrap items-center gap-x-5 gap-y-2">
-                  {SUGGESTED_PROMPTS[promptMode].map(item => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => submitPrompt(item.text)}
-                      className={`flex items-center gap-1.5 text-[12px] tracking-[-0.01em] transition-colors cursor-pointer ${
-                        item.bold
-                          ? isDark
-                            ? 'text-white font-semibold'
-                            : 'text-[#18181B] font-semibold'
-                          : isDark
-                            ? 'text-zinc-300 hover:text-white'
-                            : 'text-[#3F3F46] hover:text-[#18181B]'
-                      }`}
-                    >
-                      <span className="opacity-75">{renderPromptIcon(item.icon)}</span>
-                      <span>{item.text}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Suggestion Strip OUTSIDE the box on Desktop Home */}
-            {!hasResult && (
-              <div className="mt-3.5 px-1 flex flex-wrap items-center gap-x-5 gap-y-2">
-                {SUGGESTED_PROMPTS[promptMode].map(item => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => submitPrompt(item.text)}
-                    className={`flex items-center gap-1.5 text-[12px] tracking-[-0.01em] transition-colors cursor-pointer ${
-                      item.bold
-                        ? isDark
-                          ? 'text-white font-semibold'
-                          : 'text-[#18181B] font-semibold'
-                        : isDark
-                          ? 'text-zinc-400 hover:text-white'
-                          : 'text-[#52525B] hover:text-[#18181B]'
-                    }`}
-                  >
-                    <span className="opacity-75">{renderPromptIcon(item.icon)}</span>
-                    <span>{item.text}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </main>
-
-        {/* Desktop Pixel Studio Footer */}
-        <PixelStudio
-          nightMode={nightMode}
-          onToggleNight={() => setNightMode(v => !v)}
-          sfxOn={sfxOn}
-          onToggleSfx={() => setSfxOn(v => !v)}
-          externalCommand={studioCommand}
-          isDarkSurface={isDark}
-          mobileMode={false}
-        />
-      </div>
-
-      {/* ====================================================================
-          MOBILE VIEWS (< 768px) — MOBILE HOME & MOBILE RESULT
-         ==================================================================== */}
-      <div className="flex md:hidden flex-1 flex-col justify-between pb-4">
-        {!hasResult ? (
-          /* ---------------- MOBILE HOME ---------------- */
-          <>
-            <div className="px-5 pt-2">
-              <h1 className="text-[17px] font-medium tracking-[-0.02em] leading-[1.35]">
-                I'm Palak. Product Designer &amp; Engineer.
-              </h1>
-              <p className={`text-[16px] tracking-[-0.015em] leading-[1.35] mt-1 ${isDark ? 'text-zinc-400' : 'text-[#8E8E93]'}`}>
-                I build things people (&amp; designers) actually enjoy using.
-              </p>
-            </div>
-
-            {/* Center: Swipeable Auto-Follow Pixel Studio */}
-            <div className="my-2">
-              <PixelStudio
-                nightMode={nightMode}
-                onToggleNight={() => setNightMode(v => !v)}
-                sfxOn={sfxOn}
-                onToggleSfx={() => setSfxOn(v => !v)}
-                externalCommand={studioCommand}
-                isDarkSurface={isDark}
-                mobileMode={true}
-              />
-            </div>
-
-            {/* Bottom: Folder + Vinyl tucked behind Stacked Liquid-Glass Dock */}
-            <div className="px-4 relative mt-2">
-              <div className="flex justify-center -mb-[34px] mr-8 relative">
-                {renderFolderCluster(0.72)}
-              </div>
-
-              {/* Stacked Liquid-Glass Dock (z-20) */}
-              <div className="relative z-20 rounded-[28px] p-1.5" style={liquidGlassStyle}>
-                {/* Expandable Suggested Prompts List */}
-                {mobileSuggestionsOpen && (
-                  <div className="px-3 pt-2 pb-2 space-y-1.5 border-b border-black/[0.06]">
-                    {SUGGESTED_PROMPTS[promptMode].map(item => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => submitPrompt(item.text)}
-                        className="w-full flex items-center gap-2 py-1.5 text-left text-[13px] font-medium cursor-pointer"
-                      >
-                        <span className="opacity-70">{renderPromptIcon(item.icon)}</span>
-                        <span>{item.text}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {/* Top frosted prompt bar */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    studioAudio.playClick();
-                    setMobileSuggestionsOpen(v => !v);
-                  }}
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 text-[13px] font-medium cursor-pointer"
-                >
-                  <span className="flex items-center gap-2 truncate">
-                    {renderPromptIcon('head')}
-                    <span className="truncate">{SUGGESTED_PROMPTS[promptMode][0].text}</span>
-                  </span>
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={`transition-transform ${mobileSuggestionsOpen ? 'rotate-180' : ''}`}
-                  >
-                    <polyline points="18 15 12 9 6 15" />
-                  </svg>
-                </button>
-
-                {/* Nested inner input card */}
-                <form
-                  onSubmit={e => {
-                    e.preventDefault();
-                    submitPrompt(inputValue);
-                  }}
-                  className={`rounded-[22px] p-3.5 border ${
-                    isDark ? 'bg-zinc-900/85 border-white/10' : 'bg-white/88 border-black/[0.06]'
-                  }`}
-                >
-                  <input
-                    type="text"
-                    value={inputValue}
-                    onChange={e => setInputValue(e.target.value)}
-                    placeholder="What do you want to ask?"
-                    className={`w-full bg-transparent outline-none text-[15px] mb-3 ${
-                      isDark ? 'text-white placeholder:text-zinc-400' : 'text-[#18181B] placeholder:text-[#7A7A82]'
-                    }`}
-                  />
-
-                  <div className="flex items-center justify-between relative">
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          studioAudio.playClick();
-                          setMobileCatMenuOpen(v => !v);
-                        }}
-                        className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer ${
-                          isDark ? 'bg-white/10 text-white' : 'bg-[#F3F3F3] text-[#18181B]'
-                        }`}
-                        aria-label="Switch category"
-                      >
-                        {renderCategoryIcon(promptMode)}
-                      </button>
-
-                      {mobileCatMenuOpen && (
-                        <div className="flex items-center gap-1 rounded-full p-1 bg-black/[0.05]">
-                          {['Personal', 'Work', 'Fun'].map(cat => (
-                            <button
-                              key={cat}
-                              type="button"
-                              onClick={() => {
-                                setPromptMode(cat);
-                                setMobileCatMenuOpen(false);
-                              }}
-                              className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium cursor-pointer ${
-                                promptMode === cat
-                                  ? isDark
-                                    ? 'bg-zinc-800 text-white'
-                                    : 'bg-white text-[#18181B] shadow-sm'
-                                  : 'opacity-65'
-                              }`}
-                            >
-                              {cat}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <button
-                      type="submit"
-                      aria-label="Send"
-                      className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer ${
-                        isDark ? 'bg-white text-black' : 'bg-[#181818] text-white'
-                      }`}
-                    >
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                        <polyline points="12 5 19 12 12 19" />
-                      </svg>
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </>
-        ) : (
-          /* ---------------- MOBILE RESULT ---------------- */
-          <>
-            <div className="flex-1 px-5 pt-4 pb-4 overflow-y-auto flex flex-col justify-between">
-              <div>
-                {isLoading ? (
-                  <PixelSkeletonLoader isDark={isDark} />
-                ) : (
-                  resultData && (
-                    <div key={answerVersion} className="editorial-reveal">
-                      <div className="space-y-4 text-[17.5px] leading-[1.6] tracking-[-0.015em]">
-                        {resultData.paragraphs.map((p, idx) => (
-                          <p key={idx}>{p}</p>
-                        ))}
-                      </div>
-                      <div className="mt-5 flex flex-wrap gap-2">
-                        {resultData.followUps.map((f, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => submitPrompt(f)}
-                            className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium border cursor-pointer ${
-                              isDark ? 'bg-white/10 border-white/15 text-white' : 'bg-white border-black/[0.08] text-[#18181B]'
+                        <div className="mt-4 flex justify-end">
+                          <div
+                            className={`rounded-[18px] rounded-br-[6px] px-4 py-2.5 text-[14px] font-medium ${
+                              isDark ? 'bg-white/12 text-white' : 'bg-[#EAEAEA]/90 text-[#18181B]'
                             }`}
                           >
-                            {f}
+                            {activeQuestion}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* INPUT BOX */}
+                    <form
+                      onSubmit={e => {
+                        e.preventDefault();
+                        submitPrompt(inputValue);
+                      }}
+                      className={
+                        hasResult
+                          ? `rounded-[22px] p-4 border ${isDark ? 'bg-zinc-900/70 border-white/10' : 'bg-white/75 border-black/[0.08]'}`
+                          : 'min-h-[96px] flex flex-col justify-between'
+                      }
+                    >
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="text"
+                          value={inputValue}
+                          onChange={e => setInputValue(e.target.value)}
+                          placeholder="What do you want to ask?"
+                          className={`w-full bg-transparent outline-none text-[15px] tracking-[-0.01em] ${
+                            isDark ? 'text-zinc-100 placeholder:text-zinc-400' : 'text-[#18181B] placeholder:text-[#7A7A82]'
+                          }`}
+                        />
+                        {inputValue.trim().length > 0 && (
+                          <button
+                            type="submit"
+                            aria-label="Send question"
+                            className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center transition-transform hover:scale-105 cursor-pointer ${
+                              isDark ? 'bg-white text-black' : 'bg-[#18181B] text-white'
+                            }`}
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                              <line x1="5" y1="12" x2="19" y2="12" />
+                              <polyline points="12 5 19 12 12 19" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between pt-4">
+                        <div className="flex items-center gap-2">
+                          {['Personal', 'Work', 'Fun'].map(cat => {
+                            const active = promptMode === cat;
+                            return (
+                              <button
+                                key={cat}
+                                type="button"
+                                onClick={() => {
+                                  studioAudio.playClick();
+                                  setPromptMode(cat);
+                                }}
+                                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] transition-all cursor-pointer ${
+                                  active
+                                    ? isDark
+                                      ? 'bg-white/15 text-white font-medium border border-white/15'
+                                      : 'bg-[#EBEBEB] text-[#18181B] font-medium border border-black/[0.04]'
+                                    : isDark
+                                      ? 'bg-white/5 hover:bg-white/10 text-zinc-400 border border-white/10'
+                                      : 'bg-white/60 hover:bg-white text-[#71717A] border border-black/[0.08]'
+                                }`}
+                              >
+                                {renderCategoryIcon(cat)}
+                                <span>{cat}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {hasResult && (
+                          <button
+                            type="button"
+                            onClick={handleRestart}
+                            className="flex items-center gap-1.5 text-[11.5px] font-semibold tracking-wide text-[#DC2626] hover:opacity-80 transition cursor-pointer"
+                          >
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                              <path d="M3 3v5h5" />
+                            </svg>
+                            <span>RESTART</span>
+                          </button>
+                        )}
+                      </div>
+                    </form>
+
+                    {hasResult && (
+                      <div className="mt-4 px-1 flex flex-wrap items-center gap-x-5 gap-y-2">
+                        {SUGGESTED_PROMPTS[promptMode].map(item => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => submitPrompt(item.text)}
+                            className={`flex items-center gap-1.5 text-[12px] tracking-[-0.01em] transition-colors cursor-pointer ${
+                              item.bold
+                                ? isDark
+                                  ? 'text-white font-semibold'
+                                  : 'text-[#18181B] font-semibold'
+                                : isDark
+                                  ? 'text-zinc-300 hover:text-white'
+                                  : 'text-[#3F3F46] hover:text-[#18181B]'
+                            }`}
+                          >
+                            <span className="opacity-75">{renderPromptIcon(item.icon)}</span>
+                            <span>{item.text}</span>
                           </button>
                         ))}
                       </div>
+                    )}
+                  </div>
+
+                  {!hasResult && (
+                    <div className="mt-3.5 px-1 flex flex-wrap items-center gap-x-5 gap-y-2">
+                      {SUGGESTED_PROMPTS[promptMode].map(item => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => submitPrompt(item.text)}
+                          className={`flex items-center gap-1.5 text-[12px] tracking-[-0.01em] transition-colors cursor-pointer ${
+                            item.bold
+                              ? isDark
+                                ? 'text-white font-semibold'
+                                : 'text-[#18181B] font-semibold'
+                              : isDark
+                                ? 'text-zinc-400 hover:text-white'
+                                : 'text-[#52525B] hover:text-[#18181B]'
+                          }`}
+                        >
+                          <span className="opacity-75">{renderPromptIcon(item.icon)}</span>
+                          <span>{item.text}</span>
+                        </button>
+                      ))}
                     </div>
-                  )
-                )}
-              </div>
-
-              {/* Right-aligned single active user question bubble */}
-              <div className="mt-8 flex justify-end">
-                <div
-                  className={`rounded-[18px] rounded-br-[6px] px-4 py-2.5 text-[14px] font-medium ${
-                    isDark ? 'bg-white/12 text-white' : 'bg-[#EAEAEA] text-[#18181B]'
-                  }`}
-                >
-                  {activeQuestion}
+                  )}
                 </div>
-              </div>
-            </div>
+              </FadeContent>
+            </main>
 
-            {/* Bottom Stacked Liquid-Glass Dock with RESTART */}
-            <div className="px-4">
-              <div className="rounded-[28px] p-1.5" style={liquidGlassStyle}>
-                {mobileSuggestionsOpen && (
-                  <div className="px-3 pt-2 pb-2 space-y-1.5 border-b border-black/[0.06]">
-                    {SUGGESTED_PROMPTS[promptMode].map(item => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => submitPrompt(item.text)}
-                        className="w-full flex items-center gap-2 py-1.5 text-left text-[13px] font-medium cursor-pointer"
-                      >
-                        <span className="opacity-70">{renderPromptIcon(item.icon)}</span>
-                        <span>{item.text}</span>
-                      </button>
-                    ))}
+            <PixelStudio
+              nightMode={nightMode}
+              onToggleNight={() => setNightMode(v => !v)}
+              sfxOn={sfxOn}
+              onToggleSfx={() => setSfxOn(v => !v)}
+              externalCommand={studioCommand}
+              isDarkSurface={isDark}
+              mobileMode={false}
+            />
+          </div>
+
+          {/* ====================================================================
+              MOBILE VIEWS (< 768px) — STRICTLY FIXED BOTTOM DOCK (EXPANDS UPWARD)
+             ==================================================================== */}
+          <div className="flex md:hidden flex-1 flex-col pt-[74px] pb-[230px]">
+            {!hasResult ? (
+              <>
+                <div className="px-5 pt-2">
+                  <FadeContent effect="mist" duration={0.85} trigger="mount">
+                    <h1 className="text-[17px] font-medium tracking-[-0.02em] leading-[1.35]">
+                      I'm Palak. Product Designer &amp; Engineer.
+                    </h1>
+                    <p className={`text-[16px] tracking-[-0.015em] leading-[1.35] mt-1 ${isDark ? 'text-zinc-400' : 'text-[#8E8E93]'}`}>
+                      I build things people (&amp; designers) actually enjoy using.
+                    </p>
+                  </FadeContent>
+                </div>
+
+                <div className="my-3">
+                  <PixelStudio
+                    nightMode={nightMode}
+                    onToggleNight={() => setNightMode(v => !v)}
+                    sfxOn={sfxOn}
+                    onToggleSfx={() => setSfxOn(v => !v)}
+                    externalCommand={studioCommand}
+                    isDarkSurface={isDark}
+                    mobileMode={true}
+                  />
+                </div>
+              </>
+            ) : (
+              <div className="flex-1 px-5 pt-4 pb-6 flex flex-col justify-between">
+                {resultData && (
+                  <div>
+                    {resultData.showProjectCards && (
+                      <div className="flex gap-2.5 overflow-x-auto pb-3 mb-3 -mx-5 px-5">
+                        {PROJECTS.map(p => (
+                          <div key={p.id} className="shrink-0">
+                            <ProjectHighlightCard
+                              project={p}
+                              compact
+                              onClick={() => submitPrompt(`Tell me about ${p.flatTitle}`)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="space-y-4 text-[17px] leading-[1.6] tracking-[-0.015em]">
+                      {resultData.paragraphs.map((p, idx) => (
+                        <p key={`${answerVersion}-${idx}`}>
+                          <ScrambledText key={`${answerVersion}-${idx}`} radius={75} duration={0.9} scrambleChars=".:" intro>
+                            {p}
+                          </ScrambledText>
+                        </p>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {resultData.followUps.map((f, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => submitPrompt(f)}
+                          className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium border cursor-pointer ${
+                            isDark ? 'bg-white/10 border-white/15 text-white' : 'bg-white border-black/[0.08] text-[#18181B]'
+                          }`}
+                        >
+                          {f}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => setMobileSuggestionsOpen(v => !v)}
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 text-[13px] font-medium cursor-pointer"
-                >
-                  <span className="flex items-center gap-2 truncate">
-                    {renderPromptIcon('head')}
-                    <span className="truncate">{activeQuestion}</span>
-                  </span>
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={`transition-transform ${mobileSuggestionsOpen ? 'rotate-180' : ''}`}
-                  >
-                    <polyline points="18 15 12 9 6 15" />
-                  </svg>
-                </button>
-
-                <form
-                  onSubmit={e => {
-                    e.preventDefault();
-                    submitPrompt(inputValue);
-                  }}
-                  className={`rounded-[22px] p-3.5 border ${
-                    isDark ? 'bg-zinc-900/85 border-white/10' : 'bg-white/88 border-black/[0.06]'
-                  }`}
-                >
-                  <input
-                    type="text"
-                    value={inputValue}
-                    onChange={e => setInputValue(e.target.value)}
-                    placeholder="What do you want to ask?"
-                    className={`w-full bg-transparent outline-none text-[15px] mb-3 ${
-                      isDark ? 'text-white placeholder:text-zinc-400' : 'text-[#18181B] placeholder:text-[#7A7A82]'
+                <div className="mt-8 flex justify-end">
+                  <div
+                    className={`rounded-[18px] rounded-br-[6px] px-4 py-2.5 text-[14px] font-medium ${
+                      isDark ? 'bg-white/12 text-white' : 'bg-[#EAEAEA] text-[#18181B]'
                     }`}
-                  />
+                  >
+                    {activeQuestion}
+                  </div>
+                </div>
+              </div>
+            )}
 
-                  <div className="flex items-center justify-between">
+            {/* STRICTLY FIXED BOTTOM MOBILE DOCK (NEVER SHIFTS DOWN WHEN EXPANDING!) */}
+            <div className="fixed bottom-0 inset-x-0 z-30 px-4 pb-[max(12px,env(safe-area-inset-bottom))]">
+              {playerOpen ? (
+                /* Mobile Record Player Bottom Sheet (Record Player_mobile.png) */
+                <FadeContent effect="focus" duration={0.32} trigger="mount">
+                  <VinylRecordPlayer
+                    track={currentTrack}
+                    isPlaying={isPlaying}
+                    progress={trackProgress}
+                    onTogglePlay={togglePlayPause}
+                    onPrev={() => playTrackByIndex(trackIndex - 1)}
+                    onNext={() => playTrackByIndex(trackIndex + 1)}
+                    onClose={() => setPlayerOpen(false)}
+                    isDark={isDark}
+                    variant="mobile"
+                  />
+                </FadeContent>
+              ) : (
+                <div className="relative">
+                  {/* Folder + Vinyl tucked neatly above dock on Mobile Home */}
+                  {!hasResult && (
+                    <div className="flex justify-center -mb-[34px] mr-8 relative">
+                      {renderFolderAndVinyl()}
+                    </div>
+                  )}
+
+                  {/* Expandable Suggested Questions Drawer — Anchored UPWARD (bottom-full) so input NEVER moves down! */}
+                  {mobileSuggestionsOpen && (
+                    <div
+                      className="absolute bottom-full inset-x-0 mb-2 rounded-[22px] p-3 space-y-1.5 z-30"
+                      style={liquidGlassStyle}
+                    >
+                      {SUGGESTED_PROMPTS[promptMode].map(item => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => submitPrompt(item.text)}
+                          className="w-full flex items-center gap-2 py-2 px-2 rounded-xl hover:bg-black/5 text-left text-[13px] font-medium cursor-pointer"
+                        >
+                          <span className="opacity-70">{renderPromptIcon(item.icon)}</span>
+                          <span>{item.text}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Fixed Liquid-Glass Dock (z-20) */}
+                  <div className="relative z-20 rounded-[28px] p-1.5" style={liquidGlassStyle}>
                     <button
                       type="button"
                       onClick={() => {
-                        const order = ['Personal', 'Work', 'Fun'];
-                        setPromptMode(order[(order.indexOf(promptMode) + 1) % order.length]);
+                        studioAudio.playClick();
+                        setMobileSuggestionsOpen(v => !v);
                       }}
-                      className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer ${
-                        isDark ? 'bg-white/10 text-white' : 'bg-[#F3F3F3] text-[#18181B]'
-                      }`}
-                      aria-label="Cycle category"
+                      className="w-full flex items-center justify-between px-3.5 py-2.5 text-[13px] font-medium cursor-pointer"
                     >
-                      {renderCategoryIcon(promptMode)}
+                      <span className="flex items-center gap-2 truncate">
+                        {renderPromptIcon('head')}
+                        <span className="truncate">{hasResult ? activeQuestion : SUGGESTED_PROMPTS[promptMode][0].text}</span>
+                      </span>
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className={`transition-transform ${mobileSuggestionsOpen ? 'rotate-180' : ''}`}
+                      >
+                        <polyline points="18 15 12 9 6 15" />
+                      </svg>
                     </button>
 
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={handleRestart}
-                        className="flex items-center gap-1.5 text-[11.5px] font-semibold tracking-wide text-[#DC2626] cursor-pointer"
-                      >
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                          <path d="M3 3v5h5" />
-                        </svg>
-                        <span>RESTART</span>
-                      </button>
-
-                      <button
-                        type="submit"
-                        aria-label="Send"
-                        className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer ${
-                          isDark ? 'bg-white text-black' : 'bg-[#181818] text-white'
+                    <form
+                      onSubmit={e => {
+                        e.preventDefault();
+                        submitPrompt(inputValue);
+                      }}
+                      className={`rounded-[22px] p-3.5 border ${
+                        isDark ? 'bg-zinc-900/85 border-white/10' : 'bg-white/88 border-black/[0.06]'
+                      }`}
+                    >
+                      <input
+                        type="text"
+                        value={inputValue}
+                        onChange={e => setInputValue(e.target.value)}
+                        placeholder="What do you want to ask?"
+                        className={`w-full bg-transparent outline-none text-[15px] mb-3 ${
+                          isDark ? 'text-white placeholder:text-zinc-400' : 'text-[#18181B] placeholder:text-[#7A7A82]'
                         }`}
-                      >
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                          <line x1="5" y1="12" x2="19" y2="12" />
-                          <polyline points="12 5 19 12 12 19" />
-                        </svg>
-                      </button>
-                    </div>
+                      />
+
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              studioAudio.playClick();
+                              setMobileCatMenuOpen(v => !v);
+                            }}
+                            className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer ${
+                              isDark ? 'bg-white/10 text-white' : 'bg-[#F3F3F3] text-[#18181B]'
+                            }`}
+                            aria-label="Switch category"
+                          >
+                            {renderCategoryIcon(promptMode)}
+                          </button>
+
+                          {mobileCatMenuOpen && (
+                            <div className="flex items-center gap-1 rounded-full p-1 bg-black/[0.05]">
+                              {['Personal', 'Work', 'Fun'].map(cat => (
+                                <button
+                                  key={cat}
+                                  type="button"
+                                  onClick={() => {
+                                    setPromptMode(cat);
+                                    setMobileCatMenuOpen(false);
+                                  }}
+                                  className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium cursor-pointer ${
+                                    promptMode === cat
+                                      ? isDark
+                                        ? 'bg-zinc-800 text-white'
+                                        : 'bg-white text-[#18181B] shadow-sm'
+                                      : 'opacity-65'
+                                  }`}
+                                >
+                                  {cat}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          {hasResult && (
+                            <button
+                              type="button"
+                              onClick={handleRestart}
+                              className="flex items-center gap-1.5 text-[11.5px] font-semibold tracking-wide text-[#DC2626] cursor-pointer"
+                            >
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                                <path d="M3 3v5h5" />
+                              </svg>
+                              <span>RESTART</span>
+                            </button>
+                          )}
+
+                          <button
+                            type="submit"
+                            aria-label="Send"
+                            className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer ${
+                              isDark ? 'bg-white text-black' : 'bg-[#181818] text-white'
+                            }`}
+                          >
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                              <line x1="5" y1="12" x2="19" y2="12" />
+                              <polyline points="12 5 19 12 12 19" />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    </form>
                   </div>
-                </form>
-              </div>
+                </div>
+              )}
             </div>
-          </>
-        )}
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
