@@ -8,15 +8,16 @@ import React, {
   useRef,
   useState
 } from 'react';
+import { WorkPage } from './work';
 
 /* ============================================================================
    0. EASY CONFIGURATION — EDIT LINKS, TRACKS & PROJECTS HERE
    ============================================================================ */
 
-// Leave empty ('') to show the built-in frosted placeholder page; add a URL (e.g. '/work.html') when ready.
+// Leave empty ('') to show the built-in frosted placeholder page.
 const PAGE_LINKS = {
   ask: '',
-  work: 'work.tsx',
+  work: '',
   about: '',
   updates: ''
 };
@@ -2143,6 +2144,8 @@ function resolveEditorialResponse(query) {
 
 export default function App() {
   const [activeNav, setActiveNav] = useState('ask');
+  const [workProjectId, setWorkProjectId] = useState('');
+  const [workPageKey, setWorkPageKey] = useState(0);
   const [scrolled, setScrolled] = useState(false);
 
   const [surfaceId, setSurfaceId] = useState('light');
@@ -2283,10 +2286,25 @@ export default function App() {
     setActiveNav('ask');
   }, []);
 
+  const openWorkProject = useCallback(project => {
+    setWorkProjectId(project.id);
+    setWorkPageKey(key => key + 1);
+    setFolderOpen(false);
+    setActiveNav('work');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const handleNavSelect = id => {
     studioAudio.playClick();
     setMobileMenuOpen(false);
     setMiniPlayerOpen(false);
+    if (id === 'work') {
+      setWorkProjectId('');
+      setWorkPageKey(key => key + 1);
+      setActiveNav('work');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const link = PAGE_LINKS[id];
     if (link) {
       window.location.href = link;
@@ -2452,7 +2470,7 @@ export default function App() {
         open={folderOpen}
         onOpenChange={setFolderOpen}
         isDark={isDark}
-        onSelectProject={proj => submitPrompt(`Tell me about ${proj.flatTitle}`)}
+        onSelectProject={openWorkProject}
       />
     </div>
   );
@@ -2795,7 +2813,15 @@ export default function App() {
       {/* ====================================================================
           PLACEHOLDER PAGES FOR WORK / ABOUT / UPDATES (WHEN PAGE_LINKS IS EMPTY)
          ==================================================================== */}
-      {activeNav !== 'ask' ? (
+      {activeNav === 'work' ? (
+        <div className="flex-1 w-full pt-[68px]">
+          <WorkPage
+            key={workPageKey}
+            surfaceId={surfaceId}
+            initialProjectId={workProjectId}
+          />
+        </div>
+      ) : activeNav !== 'ask' ? (
         <main className="flex-1 pt-[110px] pb-24 px-5 max-w-[760px] mx-auto w-full">
           <FadeContent key={activeNav} effect="mist" duration={0.9} trigger="mount">
             <div className="rounded-[28px] p-7 sm:p-9" style={liquidGlassStyle}>
@@ -2810,21 +2836,6 @@ export default function App() {
                 <code className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[13px]">PAGE_LINKS.{activeNav}</code> at the top of{' '}
                 <code className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[13px]">App.tsx</code> whenever your dedicated page is ready.
               </p>
-
-              {activeNav === 'work' && (
-                <div className="flex flex-wrap gap-3 mb-7">
-                  {PROJECTS.map(p => (
-                    <ProjectHighlightCard
-                      key={p.id}
-                      project={p}
-                      onClick={() => {
-                        setActiveNav('ask');
-                        submitPrompt(`Tell me about ${p.flatTitle}`);
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
 
               <button
                 type="button"
@@ -2899,7 +2910,7 @@ export default function App() {
                                     key={p.id}
                                     project={p}
                                     compact
-                                    onClick={() => submitPrompt(`Tell me about ${p.flatTitle}`)}
+                                    onClick={() => openWorkProject(p)}
                                   />
                                 ))}
                               </div>
@@ -3140,7 +3151,7 @@ export default function App() {
                             <ProjectHighlightCard
                               project={p}
                               compact
-                              onClick={() => submitPrompt(`Tell me about ${p.flatTitle}`)}
+                              onClick={() => openWorkProject(p)}
                             />
                           </div>
                         ))}
