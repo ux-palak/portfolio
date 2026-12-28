@@ -1,6 +1,6 @@
 'use client';
 
-import React, {
+import React, {WorkEmbed,
   Children,
   isValidElement,
   useCallback,
@@ -2473,6 +2473,7 @@ function resolveEditorialResponse(query) {
 
 export default function App() {
   const [activeNav, setActiveNav] = useState('ask');
+  const [workProjectId, setWorkProjectId] = useState('');
   const [surfaceId, setSurfaceId] = useState('light');
   const [accentColor, setAccentColor] = useState('#F2BC1B');
   const [glassBlur, setGlassBlur] = useState(20);
