@@ -8,6 +8,7 @@ import React, {
   useRef,
   useState
 } from 'react';
+import { WorkPage } from './WorkPage';
 
 /* ============================================================================
    0. EASY CONFIGURATION — EDIT LINKS, TRACKS & PROJECTS HERE
@@ -2143,6 +2144,19 @@ function resolveEditorialResponse(query) {
 
 export default function App() {
   const [activeNav, setActiveNav] = useState('ask');
+  const [activeNav, setActiveNav] = useState('ask');
+const [workProjectId, setWorkProjectId] = useState('');
+const [workResetKey, setWorkResetKey] = useState(0);
+
+const openWork = (slug = '') => {
+  studioAudio.playClick();
+  setActiveNav('work');
+  setWorkProjectId(slug);
+  setWorkResetKey((k) => k + 1);
+  setFolderOpen(false);
+  setMobileMenuOpen(false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
   const [scrolled, setScrolled] = useState(false);
 
   const [surfaceId, setSurfaceId] = useState('light');
@@ -2284,6 +2298,8 @@ export default function App() {
   }, []);
 
   const handleNavSelect = id => {
+    else if (id === 'work')
+  openWork('');
     studioAudio.playClick();
     setMobileMenuOpen(false);
     setMiniPlayerOpen(false);
@@ -2452,7 +2468,9 @@ export default function App() {
         open={folderOpen}
         onOpenChange={setFolderOpen}
         isDark={isDark}
-        onSelectProject={proj => submitPrompt(`Tell me about ${proj.flatTitle}`)}
+        onItemClick={(item, index) => {
+  const slugs = ['mumbai-metro', 'dmc-sampark', 'vista-erp', 'gemxstore'];
+  openWork(item.slug || slugs[index] || '');}
       />
     </div>
   );
