@@ -16,7 +16,7 @@ import React, {
 // Leave empty ('') to show the built-in frosted placeholder page; add a URL (e.g. '/work.html') when ready.
 const PAGE_LINKS = {
   ask: '',
-  work: '',
+  work: 'work.html',
   about: '',
   updates: ''
 };
