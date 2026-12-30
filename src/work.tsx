@@ -2353,7 +2353,7 @@ export const WORK_PROJECTS = [
       { name: 'Clear payment states', desc: 'Plain pending, delayed callback, and retry screens so riders never double-pay on weak underground networks.' },
       { name: 'High-contrast type scale', desc: 'Large tabular numerals keep fares and arrival times readable under platform LEDs and outdoor glare.' }
     ],
-    plate1: { type: 'image', src: 'public/images/Banner.png', poster: '', alt: 'Mumbai Metro Connect 3 wireframes', caption: 'Origin-to-destination flow compressed from six steps down to three.' },
+    plate1: { type: 'image', src: '/images/Banner.png', poster: '', alt: 'Mumbai Metro Connect 3 wireframes', caption: 'Origin-to-destination flow compressed from six steps down to three.' },
     plate2: { type: 'placeholder', src: '', poster: '', alt: 'Mumbai Metro Connect 3 QR ticket UI', caption: 'Final checkout and high-contrast gate QR pass designed for one-handed reach.' },
     resultText: 'Civic tech does not have to look dated. Connect 3 reached 35% daily active user lift, cut journey planning time by 50%, and hit a 4.7★ target rating by pairing clean visual craft with genuine speed.',
     reviews: [
