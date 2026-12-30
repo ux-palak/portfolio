@@ -2637,21 +2637,21 @@ const SECTION_INDEX = [
 const METRO_FLOW_STEPS = [
   {
     num: '01',
-    img: 'Home.png',
+    img: '/images/Home.png',
     alt: 'Home screen trip planner',
     title: 'Plan from the home screen',
     desc: 'Commuters see route fields, trip type, and quick-access services above the fold to start a booking in one tap.'
   },
   {
     num: '02',
-    img: 'Selet Station.png',
+    img: '/images/Selet_Station.png',
     alt: 'Select departure station sheet',
     title: 'Search stations or landmarks',
     desc: 'A bottom sheet keeps context intact while pairing live station status badges with nearby hospitals and localities.'
   },
   {
     num: '03',
-    img: 'Preview.png',
+    img: '/images/Preview.png',
     alt: 'Booking preview and fare summary',
     title: 'Review fare & journey details',
     desc: 'Surfaces the next train time, passenger count, duration, and 3-hour validity rules clearly before payment.'
