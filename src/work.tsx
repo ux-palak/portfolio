@@ -2644,7 +2644,7 @@ const METRO_FLOW_STEPS = [
   },
   {
     num: '02',
-    img: '/images/Selet_Station.png',
+    img: '/images/Station.png',
     alt: 'Select departure station sheet',
     title: 'Search stations or landmarks',
     desc: 'A bottom sheet keeps context intact while pairing live station status badges with nearby hospitals and localities.'
@@ -2658,14 +2658,14 @@ const METRO_FLOW_STEPS = [
   },
   {
     num: '04',
-    img: 'Done.png',
+    img: '/images/Done.png',
     alt: 'Payment and booking confirmation',
     title: 'Instant confirmation feedback',
     desc: 'A focused modal confirms payment success and automatically redirects to the QR pass without extra taps.'
   },
   {
     num: '05',
-    img: 'Ticket.png',
+    img: '/images/Ticket.png',
     alt: 'Single QR ticket view',
     title: 'Ready-to-scan QR ticket',
     desc: 'High-contrast QR placement, expiry timer, and share/download controls make gate entry effortless.'
