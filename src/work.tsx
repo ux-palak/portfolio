@@ -2314,7 +2314,7 @@ export const WORK_PROJECTS = [
     title: 'Mumbai Metro Connect 3',
     year: '2025',
     solidBg: { light: '#EAE5EA', paper: '#E8E3E2', mist: '#E5E7EE', dark: '#201D24' },
-    hero: { type: 'placeholder', src: 'public/images/Banner.png', poster: 'public/images/Banner.png', alt: 'Mumbai Metro Connect 3 mobile screens', caption: 'Mumbai Metro Connect 3 hero showcase.' },
+    hero: { type: 'placeholder', src: '', poster: '', alt: 'Mumbai Metro Connect 3 mobile screens', caption: 'Mumbai Metro Connect 3 hero showcase.' },
     lead: 'A 0→1 mobile app designed from scratch for Mumbai Metro Line 3.',
     tags: ['Product Design', '0→1 App', 'iOS & Android', 'Civic Transit'],
     meta: { role: 'Lead Product Designer', timeline: '4 months', scope: '0→1 Mobile App (iOS & Android)' },
@@ -2353,7 +2353,7 @@ export const WORK_PROJECTS = [
       { name: 'Clear payment states', desc: 'Plain pending, delayed callback, and retry screens so riders never double-pay on weak underground networks.' },
       { name: 'High-contrast type scale', desc: 'Large tabular numerals keep fares and arrival times readable under platform LEDs and outdoor glare.' }
     ],
-    plate1: { type: 'placeholder', src: '', poster: '', alt: 'Mumbai Metro Connect 3 wireframes', caption: 'Origin-to-destination flow compressed from six steps down to three.' },
+    plate1: { type: 'image', src: 'public/images/Banner.png', poster: '', alt: 'Mumbai Metro Connect 3 wireframes', caption: 'Origin-to-destination flow compressed from six steps down to three.' },
     plate2: { type: 'placeholder', src: '', poster: '', alt: 'Mumbai Metro Connect 3 QR ticket UI', caption: 'Final checkout and high-contrast gate QR pass designed for one-handed reach.' },
     resultText: 'Civic tech does not have to look dated. Connect 3 reached 35% daily active user lift, cut journey planning time by 50%, and hit a 4.7★ target rating by pairing clean visual craft with genuine speed.',
     reviews: [
