@@ -471,7 +471,7 @@ const WORK_PAGE_STYLES = `
     width: 100%;
     max-width: var(--container-w);
     margin: 0 auto;
-    padding: 24px 20px 28px;
+    padding: 24px 20px 24px;
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -479,7 +479,7 @@ const WORK_PAGE_STYLES = `
 
   @media (min-width: 768px) {
     .wp-browse-intro {
-      padding: 40px 24px 32px;
+      padding: 36px 24px 28px;
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
@@ -562,6 +562,7 @@ const WORK_PAGE_STYLES = `
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding: 4px 20px 8px;
+    scroll-padding-left: 20px;
     cursor: grab;
   }
   .wp-row-track.is-dragging {
@@ -576,14 +577,15 @@ const WORK_PAGE_STYLES = `
       gap: 24px;
       padding-left: max(24px, calc((100vw - var(--container-w)) / 2 + 24px));
       padding-right: max(24px, calc((100vw - var(--container-w)) / 2 + 24px));
+      scroll-padding-left: max(24px, calc((100vw - var(--container-w)) / 2 + 24px));
     }
   }
 
   .wp-banner {
     flex: 0 0 88vw;
-    height: clamp(260px, 52vw, 340px);
-    scroll-snap-align: center;
-    border-radius: 24px;
+    height: clamp(320px, 52vh, 430px);
+    scroll-snap-align: start;
+    border-radius: 22px;
     border: 1px solid var(--border);
     overflow: hidden;
     position: relative;
@@ -594,8 +596,9 @@ const WORK_PAGE_STYLES = `
 
   @media (min-width: 768px) {
     .wp-banner {
-      flex: 0 0 min(760px, 66vw);
-      height: clamp(300px, 50vh, 470px);
+      flex: 0 0 min(960px, 80vw);
+      height: clamp(400px, 60vh, 580px);
+      border-radius: 26px;
       scroll-snap-align: start;
     }
   }
@@ -1889,6 +1892,302 @@ const WORK_PAGE_STYLES = `
   }
 
   .wp-lb-nav button:hover { background: rgba(255, 255, 255, 0.22); }
+
+  /* ==================== METRO TICKET FLOW (5-STEP PHONE WALKTHROUGH) ==================== */
+  .wp-mflow-wrap {
+    margin: 36px 0;
+    width: 100%;
+    max-width: 820px;
+    --mflow-accent: #0091a8;
+    --mflow-ms: 5000ms;
+  }
+
+  .wp-mflow-phone {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 19.5;
+    padding: 9px;
+    border-radius: 46px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow:
+      0 24px 48px -12px rgba(0, 0, 0, 0.14),
+      0 6px 16px -6px rgba(0, 0, 0, 0.07);
+  }
+
+  .wp-mflow-scr {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 37px;
+    overflow: hidden;
+    background: #f4f4f5;
+  }
+
+  .wp-mflow-scr img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  .wp-mflow-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    gap: 6px;
+    background: #f4f4f5;
+    color: #52525b;
+  }
+
+  .wp-mflow-fb-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--mflow-accent);
+    letter-spacing: 0.06em;
+  }
+
+  .wp-mflow-fb-file {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: #18181b;
+    word-break: break-word;
+  }
+
+  .wp-mflow-fb-hint {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #71717a;
+    margin-top: 2px;
+  }
+
+  .wp-mflow-heading {
+    margin: 0 0 20px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .wp-mflow-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2.5px;
+    background: var(--border);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .wp-mflow-progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--text);
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+  }
+
+  .wp-mflow-steps li.on .wp-mflow-progress,
+  .wp-mflow-card.on .wp-mflow-progress {
+    opacity: 1;
+  }
+
+  .wp-mflow-steps li.on .wp-mflow-progress-fill,
+  .wp-mflow-card.on .wp-mflow-progress-fill {
+    animation: wpMflowProgress var(--mflow-ms) linear forwards;
+  }
+
+  .wp-mflow-desktop.is-paused .wp-mflow-steps li.on .wp-mflow-progress-fill,
+  .wp-mflow-mobile.is-paused .wp-mflow-card.on .wp-mflow-progress-fill {
+    animation-play-state: paused;
+  }
+
+  @keyframes wpMflowProgress {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+
+  /* Desktop Flow Layout */
+  .wp-mflow-desktop {
+    display: grid;
+    grid-template-columns: clamp(235px, 28vw, 285px) 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .wp-mflow-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.015);
+    transition:
+      opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .wp-mflow-slide.is-active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  .wp-mflow-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .wp-mflow-steps li {
+    position: relative;
+    border-radius: 16px;
+    background: transparent;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px transparent;
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .wp-mflow-steps li.on {
+    background: var(--surface);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 8px 24px -6px rgba(0, 0, 0, 0.06);
+  }
+
+  .wp-mflow-steps button {
+    width: 100%;
+    background: none;
+    border: 0;
+    padding: 15px 18px 17px;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    column-gap: 12px;
+    align-items: start;
+  }
+
+  .wp-mflow-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+    transition: color 0.25s ease;
+  }
+
+  .wp-mflow-steps li.on .wp-mflow-num,
+  .wp-mflow-card.on .wp-mflow-num {
+    color: var(--mflow-accent);
+  }
+
+  .wp-mflow-body {
+    display: block;
+    min-width: 0;
+  }
+
+  .wp-mflow-title {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .wp-mflow-desc {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* Mobile Flow Slider */
+  .wp-mflow-mobile { display: none; }
+
+  @media (max-width: 768px) {
+    .wp-mflow-wrap {
+      margin: 28px -20px;
+      width: calc(100% + 40px);
+      max-width: none;
+    }
+
+    .wp-mflow-desktop { display: none; }
+    .wp-mflow-mobile { display: block; }
+
+    .wp-mflow-mobile .wp-mflow-heading {
+      padding: 0 20px;
+      margin-bottom: 14px;
+      font-size: 18.5px;
+    }
+
+    .wp-mflow-track {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 20px;
+      padding: 10px 20px 24px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .wp-mflow-track::-webkit-scrollbar { display: none; }
+
+    .wp-mflow-card {
+      flex: 0 0 78vw;
+      max-width: 280px;
+      scroll-snap-align: start;
+    }
+
+    .wp-mflow-card .wp-mflow-phone {
+      padding: 8px;
+      border-radius: 42px;
+    }
+
+    .wp-mflow-card .wp-mflow-scr {
+      border-radius: 34px;
+    }
+
+    .wp-mflow-card-meta {
+      position: relative;
+      margin-top: 16px;
+      padding: 14px 16px 16px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: transparent;
+      box-shadow: 0 0 0 1px transparent;
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      column-gap: 10px;
+      align-items: start;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .wp-mflow-card.on .wp-mflow-card-meta {
+      background: var(--surface);
+      box-shadow:
+        0 0 0 1px var(--border),
+        0 8px 20px -8px rgba(0, 0, 0, 0.08);
+    }
+  }
 `;
 
 /* ============================================================================
@@ -2333,8 +2632,222 @@ const SECTION_INDEX = [
 ];
 
 /* ============================================================================
-   4. SHARED MEDIA SLOT (SOLID PLACEHOLDER / IMAGE / VIDEO)
+   4. SHARED MEDIA SLOT & MUMBAI METRO 5-STEP INTERACTIVE PHONE FLOW
    ============================================================================ */
+const METRO_FLOW_STEPS = [
+  {
+    num: '01',
+    img: 'Home.png',
+    alt: 'Home screen trip planner',
+    title: 'Plan from the home screen',
+    desc: 'Commuters see route fields, trip type, and quick-access services above the fold to start a booking in one tap.'
+  },
+  {
+    num: '02',
+    img: 'Selet Station.png',
+    alt: 'Select departure station sheet',
+    title: 'Search stations or landmarks',
+    desc: 'A bottom sheet keeps context intact while pairing live station status badges with nearby hospitals and localities.'
+  },
+  {
+    num: '03',
+    img: 'Preview.png',
+    alt: 'Booking preview and fare summary',
+    title: 'Review fare & journey details',
+    desc: 'Surfaces the next train time, passenger count, duration, and 3-hour validity rules clearly before payment.'
+  },
+  {
+    num: '04',
+    img: 'Done.png',
+    alt: 'Payment and booking confirmation',
+    title: 'Instant confirmation feedback',
+    desc: 'A focused modal confirms payment success and automatically redirects to the QR pass without extra taps.'
+  },
+  {
+    num: '05',
+    img: 'Ticket Preview _ Single ticket.png',
+    alt: 'Single QR ticket view',
+    title: 'Ready-to-scan QR ticket',
+    desc: 'High-contrast QR placement, expiry timer, and share/download controls make gate entry effortless.'
+  }
+];
+
+function MetroTicketFlow({ reducedMotion = false }) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [cycleKey, setCycleKey] = useState(0);
+  const [desktopPaused, setDesktopPaused] = useState(false);
+  const [mobilePaused, setMobilePaused] = useState(false);
+  const [failedImgs, setFailedImgs] = useState({});
+
+  const mobileTrackRef = useRef(null);
+  const isAutoScrollingRef = useRef(false);
+  const autoReleaseRef = useRef(null);
+  const scrollDebounceRef = useRef(null);
+
+  const selectStep = useCallback((idx, shouldScrollMobile = false) => {
+    const next = (idx + METRO_FLOW_STEPS.length) % METRO_FLOW_STEPS.length;
+    setActiveIdx(next);
+    setCycleKey(k => k + 1);
+
+    if (shouldScrollMobile && mobileTrackRef.current) {
+      const card = mobileTrackRef.current.children[next];
+      if (card) {
+        const targetLeft = next === 0 ? 0 : Math.max(0, card.offsetLeft - 20);
+        isAutoScrollingRef.current = true;
+        if (autoReleaseRef.current) clearTimeout(autoReleaseRef.current);
+        mobileTrackRef.current.scrollTo({ left: targetLeft, behavior: 'smooth' });
+        autoReleaseRef.current = setTimeout(() => {
+          isAutoScrollingRef.current = false;
+        }, 650);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (autoReleaseRef.current) clearTimeout(autoReleaseRef.current);
+      if (scrollDebounceRef.current) clearTimeout(scrollDebounceRef.current);
+    };
+  }, []);
+
+  const markFailed = idx => {
+    setFailedImgs(prev => (prev[idx] ? prev : { ...prev, [idx]: true }));
+  };
+
+  const renderScreen = (step, idx, lazy) =>
+    failedImgs[idx] ? (
+      <div className="wp-mflow-fallback">
+        <span className="wp-mflow-fb-num">{step.num}</span>
+        <span className="wp-mflow-fb-file">{step.img}</span>
+        <span className="wp-mflow-fb-hint">Drop image in public/</span>
+      </div>
+    ) : (
+      <img
+        src={step.img}
+        alt={step.alt}
+        decoding="async"
+        loading={lazy ? 'lazy' : undefined}
+        onError={() => markFailed(idx)}
+      />
+    );
+
+  return (
+    <section className="wp-mflow-wrap" aria-label="Mumbai Metro Line 3 ticket booking flow">
+      {/* Desktop: Single phone + automated 5-step narration */}
+      <div className={`wp-mflow-desktop ${desktopPaused || reducedMotion ? 'is-paused' : ''}`}>
+        <div className="wp-mflow-phone">
+          <div className="wp-mflow-scr">
+            {METRO_FLOW_STEPS.map((step, i) => (
+              <div key={step.num} className={`wp-mflow-slide ${i === activeIdx ? 'is-active' : ''}`}>
+                {renderScreen(step, i, i > 0)}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 className="wp-mflow-heading">Book ticket with 5 easy steps.</h3>
+          <ol
+            className="wp-mflow-steps"
+            onMouseEnter={() => setDesktopPaused(true)}
+            onMouseLeave={() => setDesktopPaused(false)}
+          >
+            {METRO_FLOW_STEPS.map((step, i) => {
+              const isOn = i === activeIdx;
+              return (
+                <li key={step.num} className={isOn ? 'on' : ''}>
+                  <button type="button" onClick={() => selectStep(i, false)}>
+                    <span className="wp-mflow-num">{step.num}</span>
+                    <span className="wp-mflow-body">
+                      <span className="wp-mflow-title">{step.title}</span>
+                      <span className="wp-mflow-desc">{step.desc}</span>
+                    </span>
+                  </button>
+                  <span className="wp-mflow-progress" aria-hidden="true">
+                    <span
+                      key={isOn ? `d-${activeIdx}-${cycleKey}` : `d-idle-${i}`}
+                      className="wp-mflow-progress-fill"
+                      onAnimationEnd={e => {
+                        if (e.animationName !== 'wpMflowProgress' || !isOn || reducedMotion) return;
+                        if (window.matchMedia('(max-width: 768px)').matches) return;
+                        selectStep(activeIdx + 1, false);
+                      }}
+                    />
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </div>
+
+      {/* Mobile: Horizontal peek slider with auto-advance & bottom timer */}
+      <div className={`wp-mflow-mobile ${mobilePaused || reducedMotion ? 'is-paused' : ''}`}>
+        <h3 className="wp-mflow-heading">Book ticket with 5 easy steps.</h3>
+        <div
+          ref={mobileTrackRef}
+          className="wp-mflow-track"
+          onTouchStart={() => {
+            isAutoScrollingRef.current = false;
+            if (autoReleaseRef.current) clearTimeout(autoReleaseRef.current);
+            setMobilePaused(true);
+          }}
+          onTouchEnd={() => setMobilePaused(false)}
+          onTouchCancel={() => setMobilePaused(false)}
+          onScroll={() => {
+            if (isAutoScrollingRef.current) return;
+            if (scrollDebounceRef.current) clearTimeout(scrollDebounceRef.current);
+            scrollDebounceRef.current = setTimeout(() => {
+              const track = mobileTrackRef.current;
+              if (!track) return;
+              const trackLeft = track.getBoundingClientRect().left + 20;
+              let closest = activeIdx;
+              let minDist = Infinity;
+              Array.from(track.children).forEach((card, i) => {
+                const dist = Math.abs(card.getBoundingClientRect().left - trackLeft);
+                if (dist < minDist) {
+                  minDist = dist;
+                  closest = i;
+                }
+              });
+              if (closest !== activeIdx) selectStep(closest, false);
+            }, 140);
+          }}
+        >
+          {METRO_FLOW_STEPS.map((step, i) => {
+            const isOn = i === activeIdx;
+            return (
+              <article key={step.num} className={`wp-mflow-card ${isOn ? 'on' : ''}`}>
+                <div className="wp-mflow-phone">
+                  <div className="wp-mflow-scr">{renderScreen(step, i, i > 1)}</div>
+                </div>
+                <div className="wp-mflow-card-meta">
+                  <span className="wp-mflow-num">{step.num}</span>
+                  <div className="wp-mflow-body">
+                    <span className="wp-mflow-title">{step.title}</span>
+                    <span className="wp-mflow-desc">{step.desc}</span>
+                  </div>
+                  <span className="wp-mflow-progress" aria-hidden="true">
+                    <span
+                      key={isOn ? `m-${activeIdx}-${cycleKey}` : `m-idle-${i}`}
+                      className="wp-mflow-progress-fill"
+                      onAnimationEnd={e => {
+                        if (e.animationName !== 'wpMflowProgress' || !isOn || reducedMotion) return;
+                        if (!window.matchMedia('(max-width: 768px)').matches) return;
+                        selectStep(activeIdx + 1, true);
+                      }}
+                    />
+                  </span>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function MediaSlot({ project, media, surfaceId, slotCaption, inLightbox = false }) {
   const bg = project.solidBg[surfaceId] || project.solidBg.light;
 
@@ -2516,10 +3029,7 @@ export function WorkPage({
       const card = track.children[clamped];
       if (!card) return;
       const padLeft = parseFloat(getComputedStyle(track).paddingLeft || '24');
-      const left =
-        window.innerWidth < 768
-          ? card.offsetLeft - (track.clientWidth - card.clientWidth) / 2
-          : card.offsetLeft - padLeft;
+      const left = card.offsetLeft - padLeft;
       track.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
     },
     [filteredProjects.length]
@@ -3340,26 +3850,26 @@ export function WorkPage({
 
               {/* 06 — The Result */}
               <section id="sec-06" className="wp-chapter wp-reveal">
-                <div className="wp-chapter-head">
-                  <span className="wp-chapter-num wp-tabular">06</span>
-                  <h2 className="wp-chapter-title">The Result</h2>
-                </div>
-                <p className="wp-p">{activeProject.resultText}</p>
-                <div className="wp-two-col" style={{ margin: '24px 0 28px' }}>
-                  {activeProject.reviews.map(r => (
-                    <div key={r.text} className="wp-review-card wp-glass">
-                      <p>{r.text}</p>
-                      <cite>{r.cite}</cite>
+                {activeProject.id === 'mumbai-metro' ? (
+                  <MetroTicketFlow reducedMotion={reducedMotion} />
+                ) : (
+                  <figure className="wp-figure" onClick={() => setLightboxIdx(1)}>
+                    <div className="wp-figure-frame">
+                      <div className="wp-parallax-inner">
+                        <MediaSlot project={activeProject} media={activeProject.plate1} surfaceId={surfaceId} />
+                      </div>
                     </div>
-                  ))}
-                </div>
-                <figure className="wp-figure" onClick={() => setLightboxIdx(3)}>
+                    <figcaption className="wp-figcaption">{activeProject.plate1.caption}</figcaption>
+                  </figure>
+                )}
+
+                <figure className="wp-figure" onClick={() => setLightboxIdx(2)}>
                   <div className="wp-figure-frame">
                     <div className="wp-parallax-inner">
-                      <MediaSlot project={activeProject} media={activeProject.plate3} surfaceId={surfaceId} />
+                      <MediaSlot project={activeProject} media={activeProject.plate2} surfaceId={surfaceId} />
                     </div>
                   </div>
-                  <figcaption className="wp-figcaption">{activeProject.plate3.caption}</figcaption>
+                  <figcaption className="wp-figcaption">{activeProject.plate2.caption}</figcaption>
                 </figure>
               </section>
 
