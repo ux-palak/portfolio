@@ -2665,7 +2665,7 @@ const METRO_FLOW_STEPS = [
   },
   {
     num: '05',
-    img: 'Ticket Preview _ Single ticket.png',
+    img: 'Ticket.png',
     alt: 'Single QR ticket view',
     title: 'Ready-to-scan QR ticket',
     desc: 'High-contrast QR placement, expiry timer, and share/download controls make gate entry effortless.'
