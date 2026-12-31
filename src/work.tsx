@@ -19,9 +19,19 @@ const WORK_PAGE_STYLES = `
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --container-w: 1180px;
     --active-tint: #EAE5EA;
+    --section-gap: 56px;
+    --showcase-gap: 52px;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (min-width: 768px) {
+    .wp-shell,
+    .wp-root {
+      --section-gap: 72px;
+      --showcase-gap: 56px;
+    }
   }
 
   .wp-shell[data-surface="light"],
@@ -820,6 +830,51 @@ const WORK_PAGE_STYLES = `
     opacity: 0.78;
   }
 
+  /* FigJam Embed Container */
+  .wp-figjam-wrap {
+    margin: 32px 0 0;
+  }
+
+  .wp-figjam-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s ease, background-color 0.25s ease;
+  }
+
+  @media (min-width: 768px) {
+    .wp-figjam-frame { aspect-ratio: 16 / 10; }
+  }
+
+  .wp-figjam-frame:hover {
+    border-color: var(--border-strong);
+  }
+
+  .wp-figjam-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .wp-figjam-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+
   /* Floating Bottom Controls */
   .wp-browse-controls {
     position: sticky;
@@ -1119,15 +1174,15 @@ const WORK_PAGE_STYLES = `
   /* Two-Column Editorial Case Study Body */
   .wp-case-shell {
     max-width: 1120px;
-    margin: 48px auto 0;
-    padding: 0 20px 104px;
+    margin: 56px auto 0;
+    padding: 0 20px 96px;
     transition: opacity 0.22s ease;
   }
 
   @media (min-width: 1024px) {
     .wp-case-shell {
       margin-top: 72px;
-      padding: 0 32px 128px;
+      padding: 0 32px 120px;
       display: grid;
       grid-template-columns: 200px minmax(0, 680px);
       gap: 80px;
@@ -1196,13 +1251,20 @@ const WORK_PAGE_STYLES = `
     max-width: 680px;
     margin: 0 auto;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
   }
 
   @media (min-width: 1024px) {
     .wp-article { margin: 0; }
   }
 
-  .wp-title-block { margin-bottom: 36px; }
+  .wp-intro-block {
+    margin-bottom: 0;
+  }
+
+  .wp-title-block { margin-bottom: 32px; }
 
   .wp-title-row {
     display: flex;
@@ -1284,7 +1346,7 @@ const WORK_PAGE_STYLES = `
     gap: 12px;
     padding: 18px 0;
     border-bottom: 1px solid var(--border);
-    margin-bottom: 34px;
+    margin-bottom: 32px;
   }
 
   @media (min-width: 640px) {
@@ -1350,7 +1412,7 @@ const WORK_PAGE_STYLES = `
     display: grid;
     grid-template-columns: 1fr;
     gap: 14px;
-    margin-bottom: 64px;
+    margin-bottom: 0;
   }
 
   @media (min-width: 640px) {
@@ -1380,7 +1442,7 @@ const WORK_PAGE_STYLES = `
   /* 00 — TLDR Deck */
   .wp-tldr {
     scroll-margin-top: 96px;
-    margin-bottom: 84px;
+    margin: 0;
   }
 
   .wp-tldr-head {
@@ -1388,7 +1450,7 @@ const WORK_PAGE_STYLES = `
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
 
   .wp-tldr-title-group {
@@ -1544,14 +1606,18 @@ const WORK_PAGE_STYLES = `
   /* Chapters 01–07 */
   .wp-chapter {
     scroll-margin-top: 96px;
-    margin-bottom: 84px;
+    margin: 0;
+  }
+
+  .wp-chapter > :last-child {
+    margin-bottom: 0;
   }
 
   .wp-chapter-head {
     display: flex;
     align-items: baseline;
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
   }
 
   .wp-chapter-num {
@@ -1578,7 +1644,8 @@ const WORK_PAGE_STYLES = `
   .wp-p:last-child { margin-bottom: 0; }
 
   .wp-callout {
-    margin-top: 24px;
+    margin-top: 28px;
+    margin-bottom: 0;
     padding: 22px 24px;
     border-radius: 16px;
   }
@@ -1629,7 +1696,7 @@ const WORK_PAGE_STYLES = `
   }
 
   .wp-quote {
-    margin: 26px 0;
+    margin: 28px 0 0;
     padding: 6px 0 6px 20px;
     border-left: 2px solid var(--border-strong);
   }
@@ -1689,9 +1756,31 @@ const WORK_PAGE_STYLES = `
     color: var(--muted);
   }
 
+  .wp-reviews-nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .wp-built-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--showcase-gap);
+  }
+
+  .wp-result-summary {
+    margin-bottom: 28px;
+  }
+
+  .wp-result-plate {
+    margin-top: 36px;
+    margin-bottom: 0;
+  }
+
   /* Oversized Parallax Plates */
   .wp-figure {
-    margin: 32px 0;
+    margin: 0;
     cursor: zoom-in;
   }
 
@@ -1728,7 +1817,8 @@ const WORK_PAGE_STYLES = `
     color: var(--muted);
   }
 
-  .wp-takeaway { margin-bottom: 22px; }
+  .wp-takeaway { margin-bottom: 24px; }
+  .wp-takeaway:last-of-type { margin-bottom: 0; }
 
   .wp-takeaway h3 {
     font-size: 15.5px;
@@ -1740,6 +1830,7 @@ const WORK_PAGE_STYLES = `
   /* Next Project Card */
   .wp-next-card {
     width: 100%;
+    margin: 0;
     padding: 24px 26px;
     border-radius: 18px;
     display: flex;
@@ -1893,9 +1984,9 @@ const WORK_PAGE_STYLES = `
 
   .wp-lb-nav button:hover { background: rgba(255, 255, 255, 0.22); }
 
-  /* ==================== METRO TICKET FLOW (5-STEP PHONE WALKTHROUGH) ==================== */
+  /* ==================== PHONE FLOW WALKTHROUGH ==================== */
   .wp-mflow-wrap {
-    margin: 36px 0;
+    margin: 0;
     width: 100%;
     max-width: 820px;
     --mflow-accent: #0091a8;
@@ -2125,7 +2216,7 @@ const WORK_PAGE_STYLES = `
 
   @media (max-width: 768px) {
     .wp-mflow-wrap {
-      margin: 28px -20px;
+      margin: 0 -20px;
       width: calc(100% + 40px);
       max-width: none;
     }
@@ -2145,7 +2236,7 @@ const WORK_PAGE_STYLES = `
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-padding-left: 20px;
-      padding: 10px 20px 24px;
+      padding: 8px 20px 10px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
@@ -2314,7 +2405,7 @@ export const WORK_PROJECTS = [
     title: 'Mumbai Metro Connect 3',
     year: '2025',
     solidBg: { light: '#EAE5EA', paper: '#E8E3E2', mist: '#E5E7EE', dark: '#201D24' },
-    hero: { type: 'image', src: '/images/Banner.png', poster: '', alt: 'Mumbai Metro Connect 3 mobile screens', caption: 'Mumbai Metro Connect 3 hero showcase.' },
+    hero: { type: 'placeholder', src: '', poster: '', alt: 'Mumbai Metro Connect 3 mobile screens', caption: 'Mumbai Metro Connect 3 hero showcase.' },
     lead: 'A 0→1 mobile app designed from scratch for Mumbai Metro Line 3.',
     tags: ['Product Design', '0→1 App', 'iOS & Android', 'Civic Transit'],
     meta: { role: 'Lead Product Designer', timeline: '4 months', scope: '0→1 Mobile App (iOS & Android)' },
@@ -2345,6 +2436,11 @@ export const WORK_PROJECTS = [
       text: '“I buy the same BKC to Worli ticket twice a day. I just want to open the app, pay with UPI, and walk through the gate.”',
       cite: 'DAILY COMMUTER · LINE 3 INTERVIEW'
     },
+    figjam: {
+      embedUrl: '', // Paste a FigJam share URL (https://www.figma.com/board/...) or embed URL here
+      title: 'Mumbai Metro Connect 3 — FigJam Research & Flow Board',
+      caption: 'Interactive FigJam board — commuter journey map & competitive audit.'
+    },
     decisionTaken: 'Replaced the typical multi-tab utility dashboard with a single-focus home screen showing the nearest station, one-tap frequent routes, and a pinned active QR pass.',
     whatHappened: 'Journey planning time dropped 50%, repeat checkout settled in seconds, and payment confusion fell thanks to plain retry and pending states.',
     deliverables: [
@@ -2353,12 +2449,14 @@ export const WORK_PROJECTS = [
       { name: 'Clear payment states', desc: 'Plain pending, delayed callback, and retry screens so riders never double-pay on weak underground networks.' },
       { name: 'High-contrast type scale', desc: 'Large tabular numerals keep fares and arrival times readable under platform LEDs and outdoor glare.' }
     ],
-    plate1: { type: 'image', src: '/images/Banner.png', poster: '', alt: 'Mumbai Metro Connect 3 wireframes', caption: 'Origin-to-destination flow compressed from six steps down to three.' },
-    plate2: { type: 'placeholder', src: '', poster: '', alt: 'Mumbai Metro Connect 3 QR ticket UI', caption: 'Final checkout and high-contrast gate QR pass designed for one-handed reach.' },
+    plate1: { type: 'placeholder', src: '', poster: '', alt: 'Mumbai Metro Connect 3 QR ticket UI', caption: 'Final checkout and high-contrast gate QR pass designed for one-handed reach.' },
+    plate2: { type: 'placeholder', src: '', poster: '', alt: 'Mumbai Metro Connect 3 adoption and feedback', caption: 'Post-launch adoption trends and commuter feedback.' },
     resultText: 'Civic tech does not have to look dated. Connect 3 reached 35% daily active user lift, cut journey planning time by 50%, and hit a 4.7★ target rating by pairing clean visual craft with genuine speed.',
     reviews: [
       { text: '“My QR pass is ready on the home screen before I even reach the escalator.”', cite: 'APP STORE REVIEW · VERIFIED RIDER' },
-      { text: '“When signal dipped underground, the payment screen clearly told me my money was safe.”', cite: 'PLAY STORE REVIEW · DAILY COMMUTER' }
+      { text: '“When signal dipped underground, the payment screen clearly told me my money was safe.”', cite: 'PLAY STORE REVIEW · DAILY COMMUTER' },
+      { text: '“Station gate badges saved me from walking out the wrong exit at Acharya Atre Chowk.”', cite: 'PLAY STORE REVIEW · LINE 3 RIDER' },
+      { text: '“Connecting to station Wi-Fi before going underground kept my return pass ready at the gate.”', cite: 'APP STORE REVIEW · VERIFIED RIDER' }
     ],
     plate3: { type: 'placeholder', src: '', poster: '', alt: 'Mumbai Metro Connect 3 metrics and reviews', caption: 'Post-launch adoption trends and commuter feedback.' },
     takeaways: [
@@ -2632,47 +2730,134 @@ const SECTION_INDEX = [
 ];
 
 /* ============================================================================
-   4. SHARED MEDIA SLOT & MUMBAI METRO 5-STEP INTERACTIVE PHONE FLOW
+   4. MUMBAI METRO PHONE WALKTHROUGH STEPS, REUSABLE WALKTHROUGH & FIGJAM EMBED
    ============================================================================ */
-const METRO_FLOW_STEPS = [
+const METRO_BOOKING_STEPS = [
   {
     num: '01',
-    img: '/images/Home.png',
+    img: 'Home.png',
     alt: 'Home screen trip planner',
     title: 'Plan from the home screen',
-    desc: 'Commuters see route fields, trip type, and quick-access services above the fold to start a booking in one tap.'
+    desc: 'Route fields, One Way or Round Trip toggle, and quick services sit above the fold so riders start booking in one tap.'
   },
   {
     num: '02',
-    img: '/images/Station.png',
+    img: 'Selet Station.png',
     alt: 'Select departure station sheet',
     title: 'Search stations or landmarks',
-    desc: 'A bottom sheet keeps context intact while pairing live station status badges with nearby hospitals and localities.'
+    desc: 'A bottom sheet keeps trip context intact while pairing live station status badges with nearby hospitals and landmarks.'
   },
   {
     num: '03',
-    img: '/images/Preview.png',
+    img: 'Preview.png',
     alt: 'Booking preview and fare summary',
     title: 'Review fare & journey details',
-    desc: 'Surfaces the next train time, passenger count, duration, and 3-hour validity rules clearly before payment.'
+    desc: 'Surfaces the next train time, passenger count, duration, and 3-hour ticket validity clearly before payment.'
   },
   {
     num: '04',
-    img: '/images/Done.png',
+    img: 'Done.png',
     alt: 'Payment and booking confirmation',
     title: 'Instant confirmation feedback',
-    desc: 'A focused modal confirms payment success and automatically redirects to the QR pass without extra taps.'
+    desc: 'A focused confirmation modal verifies payment and moves straight to the QR ticket without extra taps.'
   },
   {
     num: '05',
-    img: '/images/Ticket.png',
+    img: 'Ticket Preview _ Single ticket.png',
     alt: 'Single QR ticket view',
     title: 'Ready-to-scan QR ticket',
-    desc: 'High-contrast QR placement, expiry timer, and share/download controls make gate entry effortless.'
+    desc: 'High-contrast QR placement at full brightness with an expiry timer and quick share or download controls for fast gate entry.'
   }
 ];
 
-function MetroTicketFlow({ reducedMotion = false }) {
+const METRO_STATION_STEPS = [
+  {
+    num: '01',
+    img: 'Station Details.png',
+    alt: 'Station accessibility and services',
+    title: 'Accessibility & services at station',
+    desc: 'Surfaces Divyang-friendly access, lifts, escalators, and feeder transit connections upfront, with one tap to open the full station map.'
+  },
+  {
+    num: '02',
+    img: 'Entry & Platforms.png',
+    alt: 'Station entry gates and platforms',
+    title: 'Entry gates & platforms',
+    desc: 'Shows live Open and Closed gate badges with street landmarks and platform directions so commuters head to the right exit underground.'
+  },
+  {
+    num: '03',
+    img: 'Parking & Facilities.png',
+    alt: 'Station parking and other facilities',
+    title: 'Parking & other facilities',
+    desc: 'Organizes parking availability, nearby transport links, and station amenities under scrollable tabs instead of hiding them inside menus.'
+  }
+];
+
+const METRO_EXTRAS_STEPS = [
+  {
+    num: '01',
+    img: 'Metro Pass.png',
+    alt: 'Metro Pass multi-trip screen',
+    title: 'Metro Pass',
+    desc: 'Regular riders can buy and renew multi-trip passes in seconds without repeating station selection and checkout every morning.'
+  },
+  {
+    num: '02',
+    img: 'Wifi Popup.png',
+    alt: 'Station Wi-Fi access prompt',
+    title: 'Wi-Fi access prompt before signal drops',
+    desc: 'Prompts commuters to connect to free station Wi-Fi before heading underground so active tickets and updates stay reachable.'
+  },
+  {
+    num: '03',
+    img: 'Profile.png',
+    alt: 'Clean profile page with Metro Miles',
+    title: 'Clean profile with Metro Miles',
+    desc: 'Keeps saved routes, past receipts, and earned Metro Miles in one tidy profile screen without burying essentials in settings.'
+  }
+];
+
+function FigJamEmbed({ figjam, bgColor }) {
+  if (!figjam) return null;
+
+  const rawUrl = (figjam.embedUrl || '').trim();
+  const resolvedUrl = rawUrl
+    ? rawUrl.includes('/embed')
+      ? rawUrl
+      : `https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(rawUrl)}`
+    : '';
+
+  return (
+    <figure className="wp-figjam-wrap">
+      <div className="wp-figjam-frame" style={{ backgroundColor: bgColor }}>
+        {resolvedUrl ? (
+          <iframe
+            src={resolvedUrl}
+            title={figjam.title}
+            allowFullScreen
+            loading="lazy"
+          />
+        ) : (
+          <div className="wp-slot-copy">
+            <span className="wp-figjam-badge" aria-hidden="true">
+              {TOOL_LOGOS.figjam.svg}
+            </span>
+            <span className="wp-slot-title" style={{ fontSize: 17 }}>
+              Interactive FigJam board
+            </span>
+            <span className="wp-slot-mono">
+              Paste your FigJam share link in figjam.embedUrl
+            </span>
+          </div>
+        )}
+      </div>
+      {figjam.caption && <figcaption className="wp-figcaption">{figjam.caption}</figcaption>}
+    </figure>
+  );
+}
+
+function PhoneFlowWalkthrough({ heading, steps, reducedMotion = false, ariaLabel }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [cycleKey, setCycleKey] = useState(0);
   const [desktopPaused, setDesktopPaused] = useState(false);
@@ -2684,24 +2869,27 @@ function MetroTicketFlow({ reducedMotion = false }) {
   const autoReleaseRef = useRef(null);
   const scrollDebounceRef = useRef(null);
 
-  const selectStep = useCallback((idx, shouldScrollMobile = false) => {
-    const next = (idx + METRO_FLOW_STEPS.length) % METRO_FLOW_STEPS.length;
-    setActiveIdx(next);
-    setCycleKey(k => k + 1);
+  const selectStep = useCallback(
+    (idx, shouldScrollMobile = false) => {
+      const next = (idx + steps.length) % steps.length;
+      setActiveIdx(next);
+      setCycleKey(k => k + 1);
 
-    if (shouldScrollMobile && mobileTrackRef.current) {
-      const card = mobileTrackRef.current.children[next];
-      if (card) {
-        const targetLeft = next === 0 ? 0 : Math.max(0, card.offsetLeft - 20);
-        isAutoScrollingRef.current = true;
-        if (autoReleaseRef.current) clearTimeout(autoReleaseRef.current);
-        mobileTrackRef.current.scrollTo({ left: targetLeft, behavior: 'smooth' });
-        autoReleaseRef.current = setTimeout(() => {
-          isAutoScrollingRef.current = false;
-        }, 650);
+      if (shouldScrollMobile && mobileTrackRef.current) {
+        const card = mobileTrackRef.current.children[next];
+        if (card) {
+          const targetLeft = next === 0 ? 0 : Math.max(0, card.offsetLeft - 20);
+          isAutoScrollingRef.current = true;
+          if (autoReleaseRef.current) clearTimeout(autoReleaseRef.current);
+          mobileTrackRef.current.scrollTo({ left: targetLeft, behavior: 'smooth' });
+          autoReleaseRef.current = setTimeout(() => {
+            isAutoScrollingRef.current = false;
+          }, 650);
+        }
       }
-    }
-  }, []);
+    },
+    [steps.length]
+  );
 
   useEffect(() => {
     return () => {
@@ -2732,12 +2920,12 @@ function MetroTicketFlow({ reducedMotion = false }) {
     );
 
   return (
-    <section className="wp-mflow-wrap" aria-label="Mumbai Metro Line 3 ticket booking flow">
-      {/* Desktop: Single phone + automated 5-step narration */}
+    <section className="wp-mflow-wrap" aria-label={ariaLabel || heading}>
+      {/* Desktop: Single phone + automated side narration */}
       <div className={`wp-mflow-desktop ${desktopPaused || reducedMotion ? 'is-paused' : ''}`}>
         <div className="wp-mflow-phone">
           <div className="wp-mflow-scr">
-            {METRO_FLOW_STEPS.map((step, i) => (
+            {steps.map((step, i) => (
               <div key={step.num} className={`wp-mflow-slide ${i === activeIdx ? 'is-active' : ''}`}>
                 {renderScreen(step, i, i > 0)}
               </div>
@@ -2746,13 +2934,13 @@ function MetroTicketFlow({ reducedMotion = false }) {
         </div>
 
         <div>
-          <h3 className="wp-mflow-heading">Book ticket with 5 easy steps.</h3>
+          <h3 className="wp-mflow-heading">{heading}</h3>
           <ol
             className="wp-mflow-steps"
             onMouseEnter={() => setDesktopPaused(true)}
             onMouseLeave={() => setDesktopPaused(false)}
           >
-            {METRO_FLOW_STEPS.map((step, i) => {
+            {steps.map((step, i) => {
               const isOn = i === activeIdx;
               return (
                 <li key={step.num} className={isOn ? 'on' : ''}>
@@ -2783,7 +2971,7 @@ function MetroTicketFlow({ reducedMotion = false }) {
 
       {/* Mobile: Horizontal peek slider with auto-advance & bottom timer */}
       <div className={`wp-mflow-mobile ${mobilePaused || reducedMotion ? 'is-paused' : ''}`}>
-        <h3 className="wp-mflow-heading">Book ticket with 5 easy steps.</h3>
+        <h3 className="wp-mflow-heading">{heading}</h3>
         <div
           ref={mobileTrackRef}
           className="wp-mflow-track"
@@ -2814,7 +3002,7 @@ function MetroTicketFlow({ reducedMotion = false }) {
             }, 140);
           }}
         >
-          {METRO_FLOW_STEPS.map((step, i) => {
+          {steps.map((step, i) => {
             const isOn = i === activeIdx;
             return (
               <article key={step.num} className={`wp-mflow-card ${isOn ? 'on' : ''}`}>
@@ -2911,6 +3099,7 @@ export function WorkPage({
   const [tldrIdx, setTldrIdx] = useState(0);
   const [tldrViewAll, setTldrViewAll] = useState(false);
   const [tldrDir, setTldrDir] = useState(null);
+  const [reviewPage, setReviewPage] = useState(0);
 
   const [activeSectionId, setActiveSectionId] = useState('overview');
   const [railVisible, setRailVisible] = useState(false);
@@ -2936,6 +3125,13 @@ export function WorkPage({
   const nextProject = WORK_PROJECTS[(activeProjectIdx + 1) % WORK_PROJECTS.length];
   const activeTint = activeProject.solidBg[surfaceId] || activeProject.solidBg.light;
 
+  const lightboxMedia = useMemo(() => {
+    if (activeProject.id === 'mumbai-metro') {
+      return [activeProject.hero, activeProject.plate1, activeProject.plate2];
+    }
+    return [activeProject.hero, activeProject.plate1, activeProject.plate2, activeProject.plate3];
+  }, [activeProject]);
+
   const notifyParent = useCallback(
     (isOpen, project) => {
       onCaseStudyChange?.({
@@ -2957,6 +3153,7 @@ export function WorkPage({
       setMode('reader');
       setTldrIdx(0);
       setTldrViewAll(false);
+      setReviewPage(0);
       setActiveSectionId('overview');
       window.scrollTo({ top: 0, behavior: 'auto' });
       notifyParent(true, WORK_PROJECTS[found]);
@@ -2984,6 +3181,7 @@ export function WorkPage({
       setMode('reader');
       setTldrIdx(0);
       setTldrViewAll(false);
+      setReviewPage(0);
       setActiveSectionId('overview');
       window.scrollTo({ top: 0, behavior: 'auto' });
       notifyParent(true, WORK_PROJECTS[idx]);
@@ -3004,6 +3202,7 @@ export function WorkPage({
       setActiveProjectIdx(target);
       setTldrIdx(0);
       setTldrViewAll(false);
+      setReviewPage(0);
       setActiveSectionId('overview');
       notifyParent(true, WORK_PROJECTS[target]);
     },
@@ -3215,8 +3414,9 @@ export function WorkPage({
         return;
       }
       if (lightboxIdx !== null) {
-        if (e.key === 'ArrowLeft') setLightboxIdx(i => (i + 3) % 4);
-        if (e.key === 'ArrowRight') setLightboxIdx(i => (i + 1) % 4);
+        const total = lightboxMedia.length;
+        if (e.key === 'ArrowLeft') setLightboxIdx(i => (i - 1 + total) % total);
+        if (e.key === 'ArrowRight') setLightboxIdx(i => (i + 1) % total);
         return;
       }
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
@@ -3230,7 +3430,17 @@ export function WorkPage({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [lightboxIdx, mode, browseView, browseIdx, activeProjectIdx, closeCaseStudy, scrollBrowseRowTo, switchReaderProject]);
+  }, [
+    lightboxIdx,
+    lightboxMedia.length,
+    mode,
+    browseView,
+    browseIdx,
+    activeProjectIdx,
+    closeCaseStudy,
+    scrollBrowseRowTo,
+    switchReaderProject
+  ]);
 
   const changeTldr = dir => {
     setTldrDir(dir);
@@ -3247,10 +3457,12 @@ export function WorkPage({
     tldrCardRef.current.style.setProperty('--my', `${e.clientY - r.top}px`);
   };
 
-  const lightboxMedia = useMemo(
-    () => [activeProject.hero, activeProject.plate1, activeProject.plate2, activeProject.plate3],
-    [activeProject]
-  );
+  const totalReviewPages = Math.max(1, Math.ceil(activeProject.reviews.length / 2));
+  const safeReviewPage = reviewPage % totalReviewPages;
+  const visibleReviews =
+    activeProject.reviews.length > 2
+      ? activeProject.reviews.slice(safeReviewPage * 2, safeReviewPage * 2 + 2)
+      : activeProject.reviews;
 
   return (
     <div
@@ -3588,79 +3800,81 @@ export function WorkPage({
             </aside>
 
             <article className="wp-article">
-              {/* Title, Lead, Tags */}
-              <header className="wp-title-block wp-reveal">
-                <div className="wp-title-row">
-                  <h1 className="wp-title">{activeProject.title}</h1>
-                  <span className="wp-year wp-tabular">{activeProject.year}</span>
-                </div>
-                <p className="wp-lead">{activeProject.lead}</p>
-                <div className="wp-tags">
-                  {activeProject.tags.map(t => (
-                    <span key={t} className="wp-tag">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </header>
-
-              {/* Row 1: Role / Timeline / Scope */}
-              <section className="wp-meta-1 wp-reveal" aria-label="Project metadata">
-                <div>
-                  <div className="wp-meta-label">Role</div>
-                  <div className="wp-meta-val">{activeProject.meta.role}</div>
-                </div>
-                <div>
-                  <div className="wp-meta-label">Timeline</div>
-                  <div className="wp-meta-val wp-tabular">{activeProject.meta.timeline}</div>
-                </div>
-                <div>
-                  <div className="wp-meta-label">Scope</div>
-                  <div className="wp-meta-val">{activeProject.meta.scope}</div>
-                </div>
-              </section>
-
-              {/* Row 2: Separated SVG Tool Logos */}
-              <section className="wp-tools-row wp-reveal" aria-label="Tools used">
-                <div className="wp-meta-label" style={{ marginBottom: 0 }}>
-                  Tools
-                </div>
-                <div className="wp-tools-list">
-                  {activeProject.tools.map(key => {
-                    const tool = TOOL_LOGOS[key];
-                    if (!tool) return null;
-                    return (
-                      <span
-                        key={key}
-                        tabIndex={0}
-                        data-tool={tool.name}
-                        aria-label={tool.name}
-                        className="wp-tool-tile"
-                      >
-                        {tool.svg}
+              {/* Intro Block: Title, Lead, Tags, Metadata & Headline Stats */}
+              <div className="wp-intro-block">
+                <header className="wp-title-block wp-reveal">
+                  <div className="wp-title-row">
+                    <h1 className="wp-title">{activeProject.title}</h1>
+                    <span className="wp-year wp-tabular">{activeProject.year}</span>
+                  </div>
+                  <p className="wp-lead">{activeProject.lead}</p>
+                  <div className="wp-tags">
+                    {activeProject.tags.map(t => (
+                      <span key={t} className="wp-tag">
+                        {t}
                       </span>
+                    ))}
+                  </div>
+                </header>
+
+                {/* Row 1: Role / Timeline / Scope */}
+                <section className="wp-meta-1 wp-reveal" aria-label="Project metadata">
+                  <div>
+                    <div className="wp-meta-label">Role</div>
+                    <div className="wp-meta-val">{activeProject.meta.role}</div>
+                  </div>
+                  <div>
+                    <div className="wp-meta-label">Timeline</div>
+                    <div className="wp-meta-val wp-tabular">{activeProject.meta.timeline}</div>
+                  </div>
+                  <div>
+                    <div className="wp-meta-label">Scope</div>
+                    <div className="wp-meta-val">{activeProject.meta.scope}</div>
+                  </div>
+                </section>
+
+                {/* Row 2: Separated SVG Tool Logos */}
+                <section className="wp-tools-row wp-reveal" aria-label="Tools used">
+                  <div className="wp-meta-label" style={{ marginBottom: 0 }}>
+                    Tools
+                  </div>
+                  <div className="wp-tools-list">
+                    {activeProject.tools.map(key => {
+                      const tool = TOOL_LOGOS[key];
+                      if (!tool) return null;
+                      return (
+                        <span
+                          key={key}
+                          tabIndex={0}
+                          data-tool={tool.name}
+                          aria-label={tool.name}
+                          className="wp-tool-tile"
+                        >
+                          {tool.svg}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* 3 Liquid-Glass Stat Cards */}
+                <section ref={statsGridRef} className="wp-stats wp-reveal" aria-label="Headline outcomes">
+                  {activeProject.stats.map(st => {
+                    const v = st.count * statsProgress;
+                    const formatted = st.decimals > 0 ? v.toFixed(st.decimals) : Math.round(v);
+                    return (
+                      <div key={st.desc} className="wp-stat-card wp-glass">
+                        <div className="wp-stat-num wp-tabular">
+                          {st.prefix}
+                          {formatted}
+                          {st.suffix}
+                        </div>
+                        <div className="wp-stat-desc">{st.desc}</div>
+                      </div>
                     );
                   })}
-                </div>
-              </section>
-
-              {/* 3 Liquid-Glass Stat Cards */}
-              <section ref={statsGridRef} className="wp-stats wp-reveal" aria-label="Headline outcomes">
-                {activeProject.stats.map(st => {
-                  const v = st.count * statsProgress;
-                  const formatted = st.decimals > 0 ? v.toFixed(st.decimals) : Math.round(v);
-                  return (
-                    <div key={st.desc} className="wp-stat-card wp-glass">
-                      <div className="wp-stat-num wp-tabular">
-                        {st.prefix}
-                        {formatted}
-                        {st.suffix}
-                      </div>
-                      <div className="wp-stat-desc">{st.desc}</div>
-                    </div>
-                  );
-                })}
-              </section>
+                </section>
+              </div>
 
               {/* 00 — TLDR Interactive Liquid-Glass Deck */}
               <section id="overview" className="wp-tldr wp-reveal" aria-label="TLDR summary">
@@ -3798,6 +4012,9 @@ export function WorkPage({
                   <p>{activeProject.quote.text}</p>
                   <cite>{activeProject.quote.cite}</cite>
                 </blockquote>
+                {activeProject.figjam && (
+                  <FigJamEmbed figjam={activeProject.figjam} bgColor={activeTint} />
+                )}
               </section>
 
               {/* 04 — The Decision */}
@@ -3824,53 +4041,134 @@ export function WorkPage({
                   <span className="wp-chapter-num wp-tabular">05</span>
                   <h2 className="wp-chapter-title">What I Built</h2>
                 </div>
-                <div className="wp-rows" style={{ marginBottom: 28 }}>
-                  {activeProject.deliverables.map(d => (
-                    <div key={d.name} className="wp-row">
-                      <div className="wp-row-title">{d.name}</div>
-                      <div className="wp-row-desc">{d.desc}</div>
-                    </div>
-                  ))}
-                </div>
-
-                {[
-                  { plate: activeProject.plate1, idx: 1 },
-                  { plate: activeProject.plate2, idx: 2 }
-                ].map(({ plate, idx }) => (
-                  <figure key={idx} className="wp-figure" onClick={() => setLightboxIdx(idx)}>
-                    <div className="wp-figure-frame">
-                      <div className="wp-parallax-inner">
-                        <MediaSlot project={activeProject} media={plate} surfaceId={surfaceId} />
+                <div className="wp-built-stack">
+                  <div className="wp-rows">
+                    {activeProject.deliverables.map(d => (
+                      <div key={d.name} className="wp-row">
+                        <div className="wp-row-title">{d.name}</div>
+                        <div className="wp-row-desc">{d.desc}</div>
                       </div>
-                    </div>
-                    <figcaption className="wp-figcaption">{plate.caption}</figcaption>
-                  </figure>
-                ))}
+                    ))}
+                  </div>
+
+                  {activeProject.id === 'mumbai-metro' ? (
+                    <>
+                      {/* Block 1 — Phone Flow #1 (5 steps) */}
+                      <PhoneFlowWalkthrough
+                        heading="Book ticket in 5 easy steps."
+                        steps={METRO_BOOKING_STEPS}
+                        reducedMotion={reducedMotion}
+                        ariaLabel="Mumbai Metro Line 3 ticket booking flow"
+                      />
+
+                      {/* Block 2 — Visual Plate #1 */}
+                      <figure className="wp-figure" onClick={() => setLightboxIdx(1)}>
+                        <div className="wp-figure-frame">
+                          <div className="wp-parallax-inner">
+                            <MediaSlot project={activeProject} media={activeProject.plate1} surfaceId={surfaceId} />
+                          </div>
+                        </div>
+                        <figcaption className="wp-figcaption">{activeProject.plate1.caption}</figcaption>
+                      </figure>
+
+                      {/* Block 3 — Phone Flow #2 (3 steps — Station Details) */}
+                      <PhoneFlowWalkthrough
+                        heading="Everything about a station, in one view."
+                        steps={METRO_STATION_STEPS}
+                        reducedMotion={reducedMotion}
+                        ariaLabel="Mumbai Metro Line 3 station details flow"
+                      />
+
+                      {/* Block 4 — Visual Plate #2 */}
+                      <figure className="wp-figure" onClick={() => setLightboxIdx(2)}>
+                        <div className="wp-figure-frame">
+                          <div className="wp-parallax-inner">
+                            <MediaSlot project={activeProject} media={activeProject.plate2} surfaceId={surfaceId} />
+                          </div>
+                        </div>
+                        <figcaption className="wp-figcaption">{activeProject.plate2.caption}</figcaption>
+                      </figure>
+
+                      {/* Block 5 — Phone Flow #3 (3 steps — Everyday Commute Essentials) */}
+                      <PhoneFlowWalkthrough
+                        heading="Built for daily underground commutes."
+                        steps={METRO_EXTRAS_STEPS}
+                        reducedMotion={reducedMotion}
+                        ariaLabel="Mumbai Metro Line 3 daily commute essentials"
+                      />
+                    </>
+                  ) : (
+                    [
+                      { plate: activeProject.plate1, idx: 1 },
+                      { plate: activeProject.plate2, idx: 2 }
+                    ].map(({ plate, idx }) => (
+                      <figure key={idx} className="wp-figure" onClick={() => setLightboxIdx(idx)}>
+                        <div className="wp-figure-frame">
+                          <div className="wp-parallax-inner">
+                            <MediaSlot project={activeProject} media={plate} surfaceId={surfaceId} />
+                          </div>
+                        </div>
+                        <figcaption className="wp-figcaption">{plate.caption}</figcaption>
+                      </figure>
+                    ))
+                  )}
+                </div>
               </section>
 
               {/* 06 — The Result */}
               <section id="sec-06" className="wp-chapter wp-reveal">
-                {activeProject.id === 'mumbai-metro' ? (
-                  <MetroTicketFlow reducedMotion={reducedMotion} />
-                ) : (
-                  <figure className="wp-figure" onClick={() => setLightboxIdx(1)}>
+                <div className="wp-chapter-head">
+                  <span className="wp-chapter-num wp-tabular">06</span>
+                  <h2 className="wp-chapter-title">The Result</h2>
+                </div>
+                <p className="wp-p wp-result-summary">{activeProject.resultText}</p>
+
+                <div className="wp-reviews-wrap">
+                  <div className="wp-two-col">
+                    {visibleReviews.map((r, idx) => (
+                      <div key={`${safeReviewPage}-${idx}`} className="wp-review-card wp-glass">
+                        <p>{r.text}</p>
+                        <cite>{r.cite}</cite>
+                      </div>
+                    ))}
+                  </div>
+
+                  {activeProject.reviews.length > 2 && (
+                    <div className="wp-reviews-nav">
+                      <button
+                        type="button"
+                        className="wp-pill-icon"
+                        aria-label="Previous reviews"
+                        onClick={() => setReviewPage(p => (p - 1 + totalReviewPages) % totalReviewPages)}
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+                          <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        className="wp-pill-icon"
+                        aria-label="Next reviews"
+                        onClick={() => setReviewPage(p => (p + 1) % totalReviewPages)}
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+                          <path d="M9 18l6-6-6-6" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {activeProject.id !== 'mumbai-metro' && activeProject.plate3 && (
+                  <figure className="wp-figure wp-result-plate" onClick={() => setLightboxIdx(3)}>
                     <div className="wp-figure-frame">
                       <div className="wp-parallax-inner">
-                        <MediaSlot project={activeProject} media={activeProject.plate1} surfaceId={surfaceId} />
+                        <MediaSlot project={activeProject} media={activeProject.plate3} surfaceId={surfaceId} />
                       </div>
                     </div>
-                    <figcaption className="wp-figcaption">{activeProject.plate1.caption}</figcaption>
+                    <figcaption className="wp-figcaption">{activeProject.plate3.caption}</figcaption>
                   </figure>
                 )}
-
-                <figure className="wp-figure" onClick={() => setLightboxIdx(2)}>
-                  <div className="wp-figure-frame">
-                    <div className="wp-parallax-inner">
-                      <MediaSlot project={activeProject} media={activeProject.plate2} surfaceId={surfaceId} />
-                    </div>
-                  </div>
-                  <figcaption className="wp-figcaption">{activeProject.plate2.caption}</figcaption>
-                </figure>
               </section>
 
               {/* 07 — What I Learned */}
@@ -3931,7 +4229,7 @@ export function WorkPage({
         >
           <div className="wp-lb-top">
             <span className="wp-lb-count wp-tabular">
-              {String(lightboxIdx + 1).padStart(2, '0')} / 04
+              {String(lightboxIdx + 1).padStart(2, '0')} / {String(lightboxMedia.length).padStart(2, '0')}
             </span>
             <button type="button" className="wp-lb-close" onClick={() => setLightboxIdx(null)}>
               Close
@@ -3945,12 +4243,20 @@ export function WorkPage({
               {lightboxMedia[lightboxIdx]?.caption || lightboxMedia[lightboxIdx]?.alt || ''}
             </div>
             <div className="wp-lb-nav">
-              <button type="button" aria-label="Previous media" onClick={() => setLightboxIdx(i => (i + 3) % 4)}>
+              <button
+                type="button"
+                aria-label="Previous media"
+                onClick={() => setLightboxIdx(i => (i - 1 + lightboxMedia.length) % lightboxMedia.length)}
+              >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                   <path d="M15 18l-6-6 6-6" />
                 </svg>
               </button>
-              <button type="button" aria-label="Next media" onClick={() => setLightboxIdx(i => (i + 1) % 4)}>
+              <button
+                type="button"
+                aria-label="Next media"
+                onClick={() => setLightboxIdx(i => (i + 1) % lightboxMedia.length)}
+              >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                   <path d="M9 18l6-6-6-6" />
                 </svg>
