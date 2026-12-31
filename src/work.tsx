@@ -2751,7 +2751,7 @@ const METRO_BOOKING_STEPS = [
   },
   {
     num: '03',
-    img: `${PUBLIC_IMAGES_PATH}preview.png`,
+    img: `${PUBLIC_IMAGES_PATH}preview-1.png`,
     alt: 'Booking preview and fare summary',
     title: 'Review fare & journey details',
     desc: 'Surfaces the next train time, passenger count, duration, and 3-hour ticket validity clearly before payment.'
@@ -2765,7 +2765,7 @@ const METRO_BOOKING_STEPS = [
   },
   {
     num: '05',
-    img: `${PUBLIC_IMAGES_PATH}preview-1.png`,
+    img: `${PUBLIC_IMAGES_PATH}preview.png`,
     alt: 'Single QR ticket view',
     title: 'Ready-to-scan QR ticket',
     desc: 'High-contrast QR placement at full brightness with an expiry timer and quick share or download controls for fast gate entry.'
