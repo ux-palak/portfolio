@@ -2437,7 +2437,7 @@ export const WORK_PROJECTS = [
       cite: 'DAILY COMMUTER · LINE 3 INTERVIEW'
     },
     figjam: {
-      embedUrl: '', // Paste a FigJam share URL (https://www.figma.com/board/...) or embed URL here
+      embedUrl: '<iframe style="border: 1px solid rgba(0, 0, 0, 0.1);" width="800" height="450" src="https://embed.figma.com/board/IhX9huE7Rkksw6WuSlmzh8/Persona?node-id=1-130&embed-host=share" allowfullscreen></iframe>',
       title: 'Mumbai Metro Connect 3 — FigJam Research & Flow Board',
       caption: 'Interactive FigJam board — commuter journey map & competitive audit.'
     },
