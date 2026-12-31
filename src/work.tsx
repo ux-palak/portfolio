@@ -2405,7 +2405,7 @@ export const WORK_PROJECTS = [
     title: 'Mumbai Metro Connect 3',
     year: '2025',
     solidBg: { light: '#EAE5EA', paper: '#E8E3E2', mist: '#E5E7EE', dark: '#201D24' },
-    hero: { type: 'image', src: '', poster: '', alt: 'Mumbai Metro Connect 3 mobile screens', caption: 'Mumbai Metro Connect 3 hero showcase.' },
+    hero: { type: 'image', src: '/image/Banner.png', poster: '', alt: 'Mumbai Metro Connect 3 mobile screens', caption: 'Mumbai Metro Connect 3 hero showcase.' },
     lead: 'A 0→1 mobile app designed from scratch for Mumbai Metro Line 3.',
     tags: ['Product Design', '0→1 App', 'iOS & Android', 'Civic Transit'],
     meta: { role: 'Lead Product Designer', timeline: '4 months', scope: '0→1 Mobile App (iOS & Android)' },
