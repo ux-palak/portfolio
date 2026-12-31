@@ -2732,38 +2732,40 @@ const SECTION_INDEX = [
 /* ============================================================================
    4. MUMBAI METRO PHONE WALKTHROUGH STEPS, REUSABLE WALKTHROUGH & FIGJAM EMBED
    ============================================================================ */
+const PUBLIC_IMAGES_PATH = `${import.meta.env.BASE_URL}images/`;
+
 const METRO_BOOKING_STEPS = [
   {
     num: '01',
-    img: '/image/home.png',
+    img: `${PUBLIC_IMAGES_PATH}home.png`,
     alt: 'Home screen trip planner',
     title: 'Plan from the home screen',
     desc: 'Route fields, One Way or Round Trip toggle, and quick services sit above the fold so riders start booking in one tap.'
   },
   {
     num: '02',
-    img: '/image/station.png',
+    img: `${PUBLIC_IMAGES_PATH}station.png`,
     alt: 'Select departure station sheet',
     title: 'Search stations or landmarks',
     desc: 'A bottom sheet keeps trip context intact while pairing live station status badges with nearby hospitals and landmarks.'
   },
   {
     num: '03',
-    img: '/image/preview.png',
+    img: `${PUBLIC_IMAGES_PATH}preview.png`,
     alt: 'Booking preview and fare summary',
     title: 'Review fare & journey details',
     desc: 'Surfaces the next train time, passenger count, duration, and 3-hour ticket validity clearly before payment.'
   },
   {
     num: '04',
-    img: '/image/done.png',
+    img: `${PUBLIC_IMAGES_PATH}done.png`,
     alt: 'Payment and booking confirmation',
     title: 'Instant confirmation feedback',
     desc: 'A focused confirmation modal verifies payment and moves straight to the QR ticket without extra taps.'
   },
   {
     num: '05',
-    img: '/image/preview-1.png',
+    img: `${PUBLIC_IMAGES_PATH}preview-1.png`,
     alt: 'Single QR ticket view',
     title: 'Ready-to-scan QR ticket',
     desc: 'High-contrast QR placement at full brightness with an expiry timer and quick share or download controls for fast gate entry.'
@@ -2773,21 +2775,21 @@ const METRO_BOOKING_STEPS = [
 const METRO_STATION_STEPS = [
   {
     num: '01',
-    img: '/image/accessibility.png',
+    img: `${PUBLIC_IMAGES_PATH}accessibility.png`,
     alt: 'Station accessibility and services',
     title: 'Accessibility & services at station',
     desc: 'Surfaces Divyang-friendly access, lifts, escalators, and feeder transit connections upfront, with one tap to open the full station map.'
   },
   {
     num: '02',
-    img: '/image/entry.png',
+    img: `${PUBLIC_IMAGES_PATH}entry.png`,
     alt: 'Station entry gates and platforms',
     title: 'Entry gates & platforms',
     desc: 'Shows live Open and Closed gate badges with street landmarks and platform directions so commuters head to the right exit underground.'
   },
   {
     num: '03',
-    img: '/image/parking.png',
+    img: `${PUBLIC_IMAGES_PATH}parking.png`,
     alt: 'Station parking and other facilities',
     title: 'Parking & other facilities',
     desc: 'Organizes parking availability, nearby transport links, and station amenities under scrollable tabs instead of hiding them inside menus.'
@@ -2797,21 +2799,21 @@ const METRO_STATION_STEPS = [
 const METRO_EXTRAS_STEPS = [
   {
     num: '01',
-    img: '/image/get_pass.png',
+    img: `${PUBLIC_IMAGES_PATH}get_pass.png`,
     alt: 'Metro Pass multi-trip screen',
     title: 'Metro Pass',
     desc: 'Regular riders can buy and renew multi-trip passes in seconds without repeating station selection and checkout every morning.'
   },
   {
     num: '02',
-    img: '/image/wifi.png',
+    img: `${PUBLIC_IMAGES_PATH}wifi.png`,
     alt: 'Station Wi-Fi access prompt',
     title: 'Wi-Fi access prompt before signal drops',
     desc: 'Prompts commuters to connect to free station Wi-Fi before heading underground so active tickets and updates stay reachable.'
   },
   {
     num: '03',
-    img: '/image/profile.png',
+    img: `${PUBLIC_IMAGES_PATH}profile.png`,
     alt: 'Clean profile page with Metro Miles',
     title: 'Clean profile with Metro Miles',
     desc: 'Keeps saved routes, past receipts, and earned Metro Miles in one tidy profile screen without burying essentials in settings.'
